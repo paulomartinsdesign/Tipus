@@ -1,0 +1,146 @@
+{
+.appVersion = "4012";
+.formatVersion = 4;
+axes = (
+{
+name = Weight;
+tag = wght;
+}
+);
+fontMaster = (
+{
+active = 1;
+axesValues = (
+400
+);
+id = m01;
+metricValues = (
+{
+pos = 800;
+},
+{
+pos = 700;
+},
+{
+pos = 500;
+},
+{
+},
+{
+pos = -200;
+}
+);
+name = Regular;
+}
+);
+glyphs = (
+{
+glyphname = O;
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+closed = 1;
+nodes = (
+(250,0,c),
+(400,0,o),
+(500,150,o),
+(500,350,c),
+(500,550,o),
+(400,700,o),
+(250,700,cs),
+(100,700,o),
+(0,550,o),
+(0,350,h),
+(0,150,o),
+(100,0,o),
+);
+},
+{
+attr = {
+opacity = 0.5;
+};
+groupId = g1;
+}
+);
+width = 600;
+}
+);
+unicode = 79;
+},
+{
+glyphname = H;
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(100,0,l),
+(100,700,u),
+(0,700,lt),
+);
+}
+);
+width = 300;
+}
+);
+unicode = 72;
+}
+);
+instances = (
+{
+axesValues = (
+400
+);
+id = i01;
+properties = (
+{
+key = styleNames;
+values = (
+{
+language = dflt;
+value = Regular;
+}
+);
+}
+);
+}
+);
+kerningContext = {
+};
+metrics = (
+{
+type = ascender;
+},
+{
+type = "cap height";
+},
+{
+type = "x-height";
+},
+{
+type = baseline;
+},
+{
+type = descender;
+}
+);
+properties = (
+{
+key = familyNames;
+values = (
+{
+language = dflt;
+value = "Minimal Four";
+}
+);
+}
+);
+unitsPerEm = 1000;
+versionMajor = 1;
+versionMinor = 0;
+}

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Tipus">
+  <title>Tipus</title>
+  <defs>
+    <path id="tile" d="M382 100 H642 C744 100 795 100 839 128 C862.45 142.92 881.08 161.55 896 185 C924 229 924 280 924 382 V642 C924 744 924 795 896 839 C881.08 862.45 862.45 881.08 839 896 C795 924 744 924 642 924 H382 C280 924 229 924 185 896 C161.55 881.08 142.92 862.45 128 839 C100 795 100 744 100 642 V382 C100 280 100 229 128 185 C142.92 161.55 161.55 142.92 185 128 C229 100 280 100 382 100 Z"/>
+    <path id="monogram" fill-rule="evenodd" d="M482.4,223.5c-54.9,0-120.8,50.9-167,70.2-89.1,51.3-265.1,86.411-265.1-28,0-78.157,91.007-124.1,185.9-124.1,203.8,0,388.371,145.226,531.885,145.226,90.421,0,159.387-65.061,174.215-286.826-146.5,45.1-376.4,18.9-550.3,18.9-346.9,0-392,269.1-392,367,.3,116,63,162.9,131.4,162.9,157,0,264.6-304.2,354.7-304.2,8.858,0,12.8,5,12.8,12.7,0,80.767-220.9,288.574-220.9,509.416,0,152,103.867,232.119,205.639,232.119,69.202,0,136.404-41.775,166.261-126.135-96.5,0-125.1-91.667-125.1-222.3C524.8,375,573.6,223.5,482.4,223.5Z"/>
+    <linearGradient id="purple" x1=".5" y1="0" x2=".5" y2="1">
+      <stop stop-color="#6D2475"/>
+      <stop offset=".5" stop-color="#631C6B"/>
+      <stop offset="1" stop-color="#591662"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".23"/>
+      <stop offset=".135" stop-color="#fff" stop-opacity=".065"/>
+      <stop offset=".56" stop-color="#fff" stop-opacity=".035"/>
+      <stop offset=".86" stop-color="#200422" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#200422" stop-opacity=".22"/>
+    </linearGradient>
+    <filter id="ambient" x="-14%" y="-14%" width="128%" height="128%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="15"/>
+    </filter>
+    <filter id="contact" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3.5"/>
+    </filter>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  <g transform="translate(512 512) scale(1.00000000) translate(-512 -512)">
+    <use xlink:href="#tile" fill="#191028" opacity=".19" transform="translate(0 12)" filter="url(#ambient)"/>
+    <use xlink:href="#tile" fill="#170729" opacity=".20" transform="translate(0 4)" filter="url(#contact)"/>
+    <use xlink:href="#tile" fill="url(#purple)"/>
+    <use xlink:href="#tile" transform="translate(512 512) scale(.9965) translate(-512 -512)" fill="none" stroke="url(#rim)" stroke-width="2.75"/>
+    <g transform="translate(232.03688 231.00000) scale(0.6027021480)">
+      <use xlink:href="#monogram" fill="#200423" opacity=".18" transform="translate(0 8)" filter="url(#lift)"/>
+      <use xlink:href="#monogram" fill="#200423" opacity=".12" transform="translate(0 2)" filter="url(#contact)"/>
+      <use xlink:href="#monogram" fill="#FFFFFF"/>
+    </g>
+  </g>
+</svg>

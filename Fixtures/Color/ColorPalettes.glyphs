@@ -1,0 +1,218 @@
+{
+.appVersion = "3260";
+.formatVersion = 3;
+customParameters = (
+{
+name = "Color Palettes";
+value = (
+(
+"255,0,0,255",
+"0,0,255,128"
+),
+(
+"0,128,0,255",
+"200,255"
+)
+);
+}
+);
+familyName = "Color Palette Test";
+fontMaster = (
+{
+id = m01;
+metricValues = (
+{
+over = 16;
+pos = 800;
+},
+{
+over = 16;
+pos = 700;
+},
+{
+over = 16;
+pos = 500;
+},
+{
+over = -16;
+},
+{
+over = -16;
+pos = -200;
+}
+);
+name = Regular;
+}
+);
+glyphs = (
+{
+glyphname = A;
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+closed = 1;
+nodes = (
+(50,0,l),
+(550,0,l),
+(550,700,l),
+(50,700,l)
+);
+}
+);
+width = 600;
+},
+{
+associatedMasterId = m01;
+attr = {
+colorPalette = 0;
+};
+layerId = A-c0;
+name = "Color 0";
+shapes = (
+{
+closed = 1;
+nodes = (
+(50,0,l),
+(550,0,l),
+(550,700,l),
+(50,700,l)
+);
+}
+);
+width = 600;
+},
+{
+associatedMasterId = m01;
+attr = {
+colorPalette = 1;
+};
+layerId = A-c1;
+name = "Color 1";
+shapes = (
+{
+closed = 1;
+nodes = (
+(150,100,l),
+(450,100,l),
+(450,600,l),
+(150,600,l)
+);
+}
+);
+width = 600;
+},
+{
+associatedMasterId = m01;
+attr = {
+colorPalette = 1;
+};
+layerId = A-empty;
+name = "Color 1 empty";
+width = 600;
+}
+);
+unicode = 65;
+},
+{
+glyphname = B;
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+ref = A;
+}
+);
+width = 600;
+},
+{
+associatedMasterId = m01;
+attr = {
+colorPalette = 0;
+};
+layerId = B-c0;
+name = "Color 0";
+shapes = (
+{
+ref = A;
+}
+);
+width = 600;
+},
+{
+associatedMasterId = m01;
+attr = {
+colorPalette = 1;
+};
+layerId = B-c1;
+name = "Color 1";
+shapes = (
+{
+closed = 1;
+nodes = (
+(250,250,l),
+(350,250,l),
+(350,450,l),
+(250,450,l)
+);
+}
+);
+width = 600;
+},
+{
+associatedMasterId = m01;
+attr = {
+colorPalette = "*";
+};
+layerId = B-fg;
+name = "Color *";
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(600,0,l),
+(600,50,l),
+(0,50,l)
+);
+}
+);
+width = 600;
+}
+);
+unicode = 66;
+},
+{
+glyphname = space;
+layers = (
+{
+layerId = m01;
+width = 250;
+}
+);
+unicode = 32;
+}
+);
+metrics = (
+{
+type = ascender;
+},
+{
+type = "cap height";
+},
+{
+type = "x-height";
+},
+{
+type = baseline;
+},
+{
+type = descender;
+}
+);
+unitsPerEm = 1000;
+versionMajor = 1;
+versionMinor = 0;
+}

@@ -1,0 +1,38 @@
+{
+  "Fixtures/glyphsLib/BraceTestFontV3.glyphs": {
+    "source": "https://raw.githubusercontent.com/googlefonts/glyphsLib/edf5ce51/tests/data/BraceTestFontV3.glyphs",
+    "sha256": "6bde2907efc7b3b24efdf00ad44b0f538f4e5835dbe849ebc489562db60c82f8"
+  },
+  "Fixtures/glyphsLib/BracketTestFont_v3.glyphs": {
+    "source": "https://raw.githubusercontent.com/googlefonts/glyphsLib/edf5ce51/tests/data/BracketTestFont_v3.glyphs",
+    "sha256": "002d4676527da2e052f1c31d0a237eefdd8b9015716c79b0119218bd2c971d07"
+  },
+  "Fixtures/glyphsLib/GlyphsUnitTestSans.glyphs": {
+    "source": "https://raw.githubusercontent.com/googlefonts/glyphsLib/edf5ce51/tests/data/GlyphsUnitTestSans.glyphs",
+    "sha256": "17edff8ed1ac10721d89ed8065ee37d57d4bef224a7da32a759f7ed6c2ad8e25"
+  },
+  "Fixtures/glyphsLib/GlyphsUnitTestSans3.glyphs": {
+    "source": "https://raw.githubusercontent.com/googlefonts/glyphsLib/edf5ce51/tests/data/GlyphsUnitTestSans3.glyphs",
+    "sha256": "53c7590a32dda4d7854f7e55560ae4938976e3fcb277520c2306e755e47d45bc"
+  },
+  "Fixtures/glyphsLib/LICENSE": {
+    "source": "https://raw.githubusercontent.com/googlefonts/glyphsLib/edf5ce51/LICENSE",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  "Fixtures/SixCaps/OFL.txt": {
+    "source": "https://raw.githubusercontent.com/googlefonts/sixcaps/de9fac49/OFL.txt",
+    "sha256": "29cca754098468057880970c604e55c4e2bcb8479742e4130c94f2ddc0363f9c"
+  },
+  "Fixtures/SixCaps/SixCaps.glyphs": {
+    "source": "https://raw.githubusercontent.com/googlefonts/sixcaps/de9fac49/sources/SixCaps.glyphs",
+    "sha256": "f3caeb7b4700e2b6245030efd7d7087bc9df5cfd1603965c838ecb3219c32558"
+  },
+  "Fixtures/Quantico/OFL.txt": {
+    "source": "https://raw.githubusercontent.com/googlefonts/quantico/1a0cb108/OFL.txt",
+    "sha256": "25995bcf8e8ddea1aafa5449870567cbbeae7e26b27ba30aca5642f2c02e9757"
+  },
+  "Fixtures/Quantico/Quantico-Regular.glyphs": {
+    "source": "https://raw.githubusercontent.com/googlefonts/quantico/1a0cb108/sources/Quantico-Regular.glyphs",
+    "sha256": "e514660e50f7899d65725c50b3e78ee50355138f72b83d63b8e7c57290dee6a3"
+  }
+}

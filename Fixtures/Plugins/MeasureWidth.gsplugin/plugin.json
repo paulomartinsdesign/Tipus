@@ -1,0 +1,6 @@
+{
+  "name": "Medir largura",
+  "type": "reporter",
+  "version": "1.0",
+  "description": "Marca a largura da camada abaixo da linha de base."
+}

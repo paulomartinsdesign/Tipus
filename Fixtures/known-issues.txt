@@ -1,0 +1,4 @@
+# Glyphs whose exported outline is known to differ from the source, because
+# Tipus does not support the feature yet. Scripts/validate_fixtures.sh
+# reports them without failing. Format: <fixture file> <glyph> <reason>
+# (none at the moment)

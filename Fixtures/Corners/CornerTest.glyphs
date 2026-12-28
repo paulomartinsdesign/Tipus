@@ -1,0 +1,615 @@
+{
+.appVersion = "3260";
+.formatVersion = 3;
+axes = (
+{
+name = Weight;
+tag = wght;
+}
+);
+familyName = "Corner Test";
+fontMaster = (
+{
+axesValues = (100);
+id = m01;
+metricValues = (
+{
+pos = 800;
+},
+{
+pos = 700;
+},
+{
+pos = 500;
+},
+{
+},
+{
+pos = -200;
+}
+);
+name = Light;
+},
+{
+axesValues = (200);
+id = m02;
+metricValues = (
+{
+pos = 800;
+},
+{
+pos = 700;
+},
+{
+pos = 500;
+},
+{
+},
+{
+pos = -200;
+}
+);
+name = Bold;
+}
+);
+glyphs = (
+{
+glyphname = _corner.serif;
+export = 0;
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+closed = 0;
+nodes = (
+(0,50,l),
+(-20,20,l),
+(-20,0,l),
+(50,0,l)
+);
+}
+);
+width = 0;
+},
+{
+layerId = m02;
+shapes = (
+{
+closed = 0;
+nodes = (
+(0,100,l),
+(-40,40,l),
+(-40,0,l),
+(100,0,l)
+);
+}
+);
+width = 0;
+}
+);
+},
+{
+glyphname = _corner.curvy;
+export = 0;
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+closed = 0;
+nodes = (
+(0,60,l),
+(0,30,o),
+(-15,0,o),
+(-30,0,c),
+(40,0,l)
+);
+}
+);
+width = 0;
+},
+{
+layerId = m02;
+shapes = (
+{
+closed = 0;
+nodes = (
+(0,120,l),
+(0,60,o),
+(-30,0,o),
+(-60,0,c),
+(80,0,l)
+);
+}
+);
+width = 0;
+}
+);
+},
+{
+glyphname = _corner.trap;
+export = 0;
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+closed = 0;
+nodes = (
+(-30,0,l),
+(-10,-20,l),
+(10,-20,l),
+(30,0,l)
+);
+}
+);
+width = 0;
+},
+{
+layerId = m02;
+shapes = (
+{
+closed = 0;
+nodes = (
+(-60,0,l),
+(-20,-40,l),
+(20,-40,l),
+(60,0,l)
+);
+}
+);
+width = 0;
+}
+);
+},
+{
+glyphname = _corner.anch;
+export = 0;
+layers = (
+{
+layerId = m01;
+anchors = (
+{
+name = left;
+pos = (-3,40);
+},
+{
+name = right;
+pos = (40,-2);
+},
+{
+name = origin;
+pos = (0,0);
+}
+);
+shapes = (
+{
+closed = 0;
+nodes = (
+(0,40,l),
+(-25,25,l),
+(-25,-5,l),
+(40,-5,l)
+);
+}
+);
+width = 0;
+},
+{
+layerId = m02;
+anchors = (
+{
+name = left;
+pos = (-3,40);
+},
+{
+name = right;
+pos = (40,-2);
+},
+{
+name = origin;
+pos = (0,0);
+}
+);
+shapes = (
+{
+closed = 0;
+nodes = (
+(0,40,l),
+(-25,25,l),
+(-25,-5,l),
+(40,-5,l)
+);
+}
+);
+width = 0;
+}
+);
+},
+{
+glyphname = H;
+layers = (
+{
+layerId = m01;
+hints = (
+{
+name = _corner.serif;
+origin = (0,0);
+type = Corner;
+},
+{
+name = _corner.serif;
+origin = (0,1);
+type = Corner;
+options = 1;
+}
+);
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(80,0,l),
+(80,700,l),
+(0,700,l)
+);
+}
+);
+width = 600;
+},
+{
+layerId = m02;
+hints = (
+{
+name = _corner.serif;
+origin = (0,0);
+type = Corner;
+},
+{
+name = _corner.serif;
+origin = (0,1);
+type = Corner;
+options = 1;
+}
+);
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(140,0,l),
+(140,700,l),
+(0,700,l)
+);
+}
+);
+width = 600;
+}
+);
+unicode = 72;
+},
+{
+glyphname = I;
+layers = (
+{
+layerId = m01;
+hints = (
+{
+name = _corner.serif;
+origin = (0,0);
+type = Corner;
+options = 2;
+},
+{
+name = _corner.serif;
+origin = (0,3);
+type = Corner;
+scale = (-1,1);
+}
+);
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(80,0,l),
+(80,700,l),
+(0,700,l)
+);
+}
+);
+width = 600;
+},
+{
+layerId = m02;
+hints = (
+{
+name = _corner.serif;
+origin = (0,0);
+type = Corner;
+options = 2;
+},
+{
+name = _corner.serif;
+origin = (0,3);
+type = Corner;
+scale = (-1,1);
+}
+);
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(140,0,l),
+(140,700,l),
+(0,700,l)
+);
+}
+);
+width = 600;
+}
+);
+unicode = 73;
+},
+{
+glyphname = D;
+layers = (
+{
+layerId = m01;
+hints = (
+{
+name = _corner.curvy;
+origin = (0,1);
+type = Corner;
+},
+{
+name = _corner.serif;
+origin = (0,7);
+type = Corner;
+options = 0;
+},
+{
+name = _corner.trap;
+origin = (0,4);
+type = Corner;
+options = 4;
+}
+);
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(200,0,l),
+(350,0,o),
+(450,150,o),
+(450,350,c),
+(450,550,o),
+(350,700,o),
+(200,700,c),
+(0,700,l)
+);
+}
+);
+width = 600;
+},
+{
+layerId = m02;
+hints = (
+{
+name = _corner.curvy;
+origin = (0,1);
+type = Corner;
+},
+{
+name = _corner.serif;
+origin = (0,7);
+type = Corner;
+options = 0;
+},
+{
+name = _corner.trap;
+origin = (0,4);
+type = Corner;
+options = 4;
+}
+);
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(200,0,l),
+(390,0,o),
+(450,150,o),
+(450,350,c),
+(450,550,o),
+(390,700,o),
+(200,700,c),
+(0,700,l)
+);
+}
+);
+width = 600;
+}
+);
+unicode = 68;
+},
+{
+glyphname = E;
+layers = (
+{
+layerId = m01;
+hints = (
+{
+name = _corner.anch;
+origin = (1,0);
+type = Corner;
+},
+{
+name = _corner.anch;
+origin = (1,1);
+type = Corner;
+options = 1;
+scale = (1,-1);
+}
+);
+shapes = (
+{
+ref = I;
+pos = (600,0);
+},
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(80,0,l),
+(80,700,l),
+(0,700,l)
+);
+}
+);
+width = 600;
+},
+{
+layerId = m02;
+hints = (
+{
+name = _corner.anch;
+origin = (1,0);
+type = Corner;
+},
+{
+name = _corner.anch;
+origin = (1,1);
+type = Corner;
+options = 1;
+scale = (1,-1);
+}
+);
+shapes = (
+{
+ref = I;
+pos = (600,0);
+},
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(140,0,l),
+(140,700,l),
+(0,700,l)
+);
+}
+);
+width = 600;
+}
+);
+unicode = 69;
+},
+{
+glyphname = O;
+layers = (
+{
+layerId = m01;
+hints = (
+{
+name = _corner.trap;
+origin = (0,3);
+type = Corner;
+options = 2;
+}
+);
+shapes = (
+{
+closed = 1;
+nodes = (
+(250,0,c),
+(400,0,o),
+(500,150,o),
+(500,350,c),
+(500,550,o),
+(400,700,o),
+(250,700,c),
+(100,700,o),
+(0,550,o),
+(0,350,c),
+(0,150,o),
+(100,0,o)
+);
+}
+);
+width = 600;
+},
+{
+layerId = m02;
+hints = (
+{
+name = _corner.trap;
+origin = (0,3);
+type = Corner;
+options = 2;
+}
+);
+shapes = (
+{
+closed = 1;
+nodes = (
+(250,0,c),
+(400,0,o),
+(500,150,o),
+(500,350,c),
+(500,550,o),
+(400,700,o),
+(250,700,c),
+(100,700,o),
+(0,550,o),
+(0,350,c),
+(0,150,o),
+(100,0,o)
+);
+}
+);
+width = 600;
+}
+);
+unicode = 79;
+}
+);
+instances = (
+{
+axesValues = (100);
+name = Light;
+},
+{
+axesValues = (150);
+name = Medium;
+},
+{
+axesValues = (200);
+name = Bold;
+}
+);
+metrics = (
+{
+type = ascender;
+},
+{
+type = "cap height";
+},
+{
+type = "x-height";
+},
+{
+type = baseline;
+},
+{
+type = descender;
+}
+);
+unitsPerEm = 1000;
+versionMajor = 1;
+versionMinor = 0;
+}

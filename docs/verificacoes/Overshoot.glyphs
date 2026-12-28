@@ -1,0 +1,181 @@
+{
+	.appVersion = "3400";
+	.formatVersion = 3;
+	DisplayStrings = (
+		O
+	);
+	axes = (
+		{
+			name = Weight;
+			tag = wght;
+		}
+	);
+	familyName = "Estudo de curvas";
+	fontMaster = (
+		{
+			axesValues = (
+				400
+			);
+			id = "master-1";
+			metricValues = (
+				{
+					over = 20;
+					pos = 800;
+				},
+				{
+					over = 30;
+					pos = 700;
+				},
+				{
+					pos = 500;
+				},
+				{
+					over = -15;
+				},
+				{
+					pos = -200;
+				}
+			);
+			name = Regular;
+		},
+		{
+			axesValues = (
+				700
+			);
+			id = BOLD;
+			metricValues = (
+				{
+					pos = 800;
+				},
+				{
+					pos = 700;
+				},
+				{
+					pos = 500;
+				},
+				{},
+				{
+					pos = -200;
+				}
+			);
+			name = Bold;
+		}
+	);
+	glyphs = (
+		{
+			glyphname = O;
+			layers = (
+				{
+					layerId = "master-1";
+					shapes = (
+						{
+							closed = 1;
+							nodes = (
+								(432.54834,-15,o),
+								(540,151.773931,o),
+								(540,357.5,cs),
+								(540,563.226069,o),
+								(432.54834,730,o),
+								(300,730,cs),
+								(167.45166,730,o),
+								(60,563.226069,o),
+								(60,357.5,cs),
+								(60,151.773931,o),
+								(167.45166,-15,o),
+								(300,-15,cs)
+							);
+						},
+						{
+							closed = 1;
+							nodes = (
+								(387.26099,52,o),
+								(300,52,cs),
+								(212.73901,52,o),
+								(142,188.777009,o),
+								(142,357.5,cs),
+								(142,526.222991,o),
+								(212.73901,663,o),
+								(300,663,cs),
+								(387.26099,663,o),
+								(458,526.222991,o),
+								(458,357.5,cs),
+								(458,188.777009,o)
+							);
+						}
+					);
+					width = 600;
+				},
+				{
+					layerId = BOLD;
+					shapes = (
+						{
+							closed = 1;
+							nodes = (
+								(432.54834,-15,o),
+								(540,151.773931,o),
+								(540,357.5,cs),
+								(540,563.226069,o),
+								(432.54834,730,o),
+								(300,730,cs),
+								(167.45166,730,o),
+								(60,563.226069,o),
+								(60,357.5,cs),
+								(60,151.773931,o),
+								(167.45166,-15,o),
+								(300,-15,cs)
+							);
+						},
+						{
+							closed = 1;
+							nodes = (
+								(387.26099,52,o),
+								(300,52,cs),
+								(212.73901,52,o),
+								(142,188.777009,o),
+								(142,357.5,cs),
+								(142,526.222991,o),
+								(212.73901,663,o),
+								(300,663,cs),
+								(387.26099,663,o),
+								(458,526.222991,o),
+								(458,357.5,cs),
+								(458,188.777009,o)
+							);
+						}
+					);
+					width = 600;
+				}
+			);
+			unicode = 79;
+		}
+	);
+	instances = (
+		{
+			axesValues = (
+				400
+			);
+			linkStyle = Book;
+			name = Regular;
+			weightClass = 410;
+		}
+	);
+	metrics = (
+		{
+			type = ascender;
+		},
+		{
+			type = "cap height";
+		},
+		{
+			type = "x-height";
+		},
+		{
+			type = baseline;
+		},
+		{
+			type = descender;
+		}
+	);
+	note = "Revisar as curvas\nComparar com a mestra Bold.";
+	unitsPerEm = 1000;
+}

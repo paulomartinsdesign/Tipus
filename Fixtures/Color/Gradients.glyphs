@@ -1,0 +1,234 @@
+{
+.appVersion = "3400";
+.formatVersion = 3;
+familyName = "Chromatic QA";
+fontMaster = (
+	{
+		id = m01;
+		metricValues = (
+			{
+				over = 16;
+				pos = 800;
+			},
+			{
+				over = 16;
+				pos = 700;
+			},
+			{
+				over = 16;
+				pos = 500;
+			},
+			{
+				over = -16;
+			},
+			{
+				over = -16;
+				pos = -200;
+			}
+		);
+		name = Regular;
+	}
+);
+glyphs = (
+	{
+		glyphname = A;
+		layers = (
+			{
+				layerId = m01;
+				shapes = (
+					{
+						closed = 1;
+						nodes = (
+							(50,0,l),
+							(50,700,l),
+							(550,700,l),
+							(550,0,l)
+						);
+					}
+				);
+				width = 600;
+			},
+			{
+				associatedMasterId = m01;
+				attr = {
+					color = 1;
+				};
+				layerId = layer0;
+				name = Color;
+				shapes = (
+					{
+						attr = {
+							gradient = {
+								colors = (
+									(
+										(
+											249,
+											73,
+											83,
+											255
+										),
+										0
+									),
+									(
+										(
+											255,
+											200,
+											50,
+											180
+										),
+										0.375
+									),
+									(
+										(
+											17,
+											86,
+											248,
+											255
+										),
+										1
+									)
+								);
+								end = (
+									1,
+									1
+								);
+								start = (
+									0,
+									0
+								);
+							};
+						};
+						closed = 1;
+						nodes = (
+							(50,0,l),
+							(50,700,l),
+							(550,700,l),
+							(550,0,l)
+						);
+					},
+					{
+						attr = {
+							fillColor = (
+								248,
+								255
+							);
+						};
+						closed = 1;
+						nodes = (
+							(220,200,l),
+							(220,500,l),
+							(380,500,l),
+							(380,200,l)
+						);
+					}
+				);
+				width = 600;
+			}
+		);
+		unicode = 65;
+	},
+	{
+		glyphname = B;
+		layers = (
+			{
+				layerId = m01;
+				shapes = (
+					{
+						closed = 1;
+						nodes = (
+							(50,0,l),
+							(50,700,l),
+							(550,700,l),
+							(550,0,l)
+						);
+					}
+				);
+				width = 600;
+			},
+			{
+				associatedMasterId = m01;
+				attr = {
+					color = 1;
+				};
+				layerId = layer1;
+				name = Color;
+				shapes = (
+					{
+						attr = {
+							gradient = {
+								colors = (
+									(
+										(
+											249,
+											73,
+											83,
+											255
+										),
+										0
+									),
+									(
+										(
+											255,
+											200,
+											50,
+											180
+										),
+										0.375
+									),
+									(
+										(
+											17,
+											86,
+											248,
+											255
+										),
+										1
+									)
+								);
+								end = (
+									1,
+									1
+								);
+								start = (
+									0.5,
+									0.5
+								);
+								type = circle;
+							};
+						};
+						closed = 1;
+						nodes = (
+							(50,0,l),
+							(50,700,l),
+							(550,700,l),
+							(550,0,l)
+						);
+					}
+				);
+				width = 600;
+			}
+		);
+		unicode = 66;
+	}
+);
+metrics = (
+	{
+		type = ascender;
+	},
+	{
+		type = "cap height";
+	},
+	{
+		type = "x-height";
+	},
+	{
+		type = baseline;
+	},
+	{
+		type = descender;
+	}
+);
+unitsPerEm = 1000;
+versionMajor = 1;
+versionMinor = 0;
+}
