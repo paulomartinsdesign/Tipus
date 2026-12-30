@@ -5,7 +5,7 @@
 Editor de fontes para macOS desenvolvido em Swift e AppKit. O Tipus abre arquivos
 `.glyphs`, `.glyphspackage`, UFO e DesignSpace e oferece desenho vetorial, edição
 de métricas e kerning, interpolação, recursos OpenType e exportação.
-A versão em desenvolvimento também importa TTF e OTF.
+Desde a versão 0.2.0, você também pode importar TTF e OTF e [colar vetores do Illustrator](FERRAMENTAS.md#colar-vetores-do-illustrator).
 
 ## Primeiros passos
 
@@ -98,8 +98,6 @@ Glyphs 3 e exige que nada mude.
 
 ## Abrir uma fonte TTF ou OTF
 
-Disponível ao compilar a versão em desenvolvimento. O DMG 0.1.0 é anterior a esta função.
-
 1. Use **Arquivo → Abrir…** (⌘O) e escolha um arquivo `.ttf` ou `.otf`. Também é possível usar **Abrir com → Tipus** no Finder. A importação funciona localmente, sem instalar a fonte e sem Python.
 2. Confira o título **Cópia de…** e a contagem na base da grade. Clique duas vezes em um glifo para editar os nós, os componentes ou a largura. A grade inclui espaços, variantes e glifos sem Unicode.
 3. Pressione **⌘S** e salve o projeto em `.glyphs`. Para continuar mais tarde, reabra esse projeto. Abrir o TTF ou OTF outra vez cria uma nova cópia a partir do original.
@@ -143,7 +141,7 @@ Em **Arquivo → Imprimir…** (⌘P), escolha o master e, quando houver, a pale
 
 A prévia usa os dados abertos no editor, incluindo alterações ainda não salvas. Para mostrar os glifos desmarcados para exportação, marque **Incluir glifos sem exportação**. Eles recebem uma indicação na prova. As setas percorrem as páginas. **Exportar PDF…** conserva o documento exibido com contornos vetoriais e rótulos pesquisáveis. **Imprimir…** abre o painel de impressão do macOS. O papel de referência é A4.
 
-O exportador aceita também `.glyphspackage`, UFO, DesignSpace e, na versão em desenvolvimento, TTF e OTF. O master é identificado pelo ID e a primeira paleta tem índice zero.
+O exportador aceita também `.glyphspackage`, UFO, DesignSpace, TTF e OTF. O master é identificado pelo ID e a primeira paleta tem índice zero.
 
 ```bash
 swift run TipusExport Fixtures/Quantico/Quantico-Regular.glyphs --proof Quantico.pdf

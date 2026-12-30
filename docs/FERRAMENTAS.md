@@ -12,7 +12,7 @@ Abra uma fonte e clique duas vezes em um glifo. A barra tem 14 botões centrais.
 
 ## Colar vetores do Illustrator
 
-Na versão em desenvolvimento, copie o desenho sem exportar um arquivo intermediário.
+Cole um desenho diretamente no glifo sem exportar um arquivo intermediário.
 
 1. Selecione os caminhos no Illustrator e pressione **⌘C**.
 2. No Tipus, abra o glifo com um clique duplo, escolha a seta de seleção e pressione **⌘V**. Também é possível selecionar uma única célula na grade e colar diretamente. Com a ferramenta Texto, **⌘V** continua inserindo texto.
