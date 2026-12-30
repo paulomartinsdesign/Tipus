@@ -5,8 +5,7 @@ public enum FontFileError: Error, LocalizedError, Equatable {
     case ufoNeedsOneMaster
     case legacySourceWouldBeOverwritten
     case unsupportedTransform(glyph: String, layer: String, item: String)
-    /// The document came from a Glyphs format 4 file, which Tipus reads
-    /// but cannot write back without losing data.
+    /// Tipus can read this format version but cannot save it without losing data.
     case formatVersionReadOnly(Int)
 
     public var errorDescription: String? {
@@ -20,7 +19,7 @@ public enum FontFileError: Error, LocalizedError, Equatable {
         case .legacySourceWouldBeOverwritten:
             return "Salvar converteria o arquivo original para o formato Glyphs 3. Escolha um nome diferente para manter o original."
         case .formatVersionReadOnly(let version):
-            return "Este arquivo está no formato Glyphs \(version), que o \(ProductIdentity.name) só abre para leitura. "
+            return "Este arquivo usa a versão \(version) do formato. O \(ProductIdentity.name) só pode abri-lo para leitura. "
                 + "Salvar gravaria no formato 3 e perderia dados que esse formato não tem (grupos de formas, "
                 + "nós de outros tipos, cores, kerning por contexto…). O original não foi alterado. "
                 + "Exportar fontes continua possível, só com o que foi lido; para editar aqui, use uma cópia "

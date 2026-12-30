@@ -124,10 +124,10 @@ extension MainWindowController {
         }
     }
 
-    /// Opening a Glyphs 4 file: it is shown, but saving is refused.
+    /// Explain why files in a newer format open read-only.
     func showReadOnlyFormatNotice(version: Int) {
         let alert = NSAlert()
-        alert.messageText = "Arquivo no formato Glyphs \(version): somente leitura"
+        alert.messageText = "Versão \(version) do formato de arquivo (somente leitura)"
         alert.informativeText = "O \(ProductIdentity.name) lê este formato, mas ainda não grava sem perdas: salvar converteria para o "
             + "formato 3 e descartaria dados que ele não tem (grupos de formas, nós quárticos, Hobby e espirais, "
             + "cores e kerning por contexto). Nós desses tipos aparecem como curvas aproximadas; grupos de formas, "

@@ -1,14 +1,18 @@
 # Como o Tipus foi desenvolvido
 
-O Tipus é um editor independente de fontes para macOS. As referências ao
-Glyphs identificam formatos, comportamentos observados e compatibilidade com
+O Tipus é um editor independente de fontes para macOS. Sua interface e seus
+fluxos de trabalho foram desenvolvidos tendo como principal referência funcional
+o Glyphs 3, por meio da observação de comportamentos, documentação pública e
+testes de usabilidade.
+
+As referências ao Glyphs também identificam formatos e compatibilidade com
 documentos ou scripts. O projeto não tem vínculo com o fabricante do Glyphs.
 
 ## Histórico e limites da revisão
 
-O primeiro README do histórico privado registra uma etapa de análise estática
-do aplicativo de referência. O desenvolvimento também incluiu observação da
-interface, gravações de uso e comparações de comportamento. Entre as referências
+O primeiro README do histórico privado registra uma etapa inicial de análise
+estática de uma prévia do aplicativo de referência. O desenvolvimento também
+incluiu gravações de uso e comparações de comportamento. Entre as referências
 de teclado estão o [manual de atalhos](https://handbook.glyphsapp.com/settings/shortcuts/)
 e uma [lista histórica de comandos](https://forum.glyphsapp.com/uploads/default/original/1X/c2bfe5ad8f2e23954c186d0b729a4ad402f5739d.pdf).
 O [guia do Tipus](ATALHOS.md) descreve os comandos disponíveis aqui.

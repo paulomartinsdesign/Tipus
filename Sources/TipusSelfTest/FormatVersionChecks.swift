@@ -1,11 +1,11 @@
 import Foundation
 import TipusCore
 
-/// Glyphs format 4 files open read-only: every way of saving refuses instead
+/// Format 4 files open read-only: every way of saving refuses instead
 /// of silently writing format 3 (Fixtures/Format4/MinimalV4.glyphs, written
 /// from the public GlyphsSDK format 4 specification).
 func runFormatVersionChecks() {
-    section("Formato Glyphs 4 (somente leitura)")
+    section("Versão 4 do formato de arquivo (somente leitura)")
     func expect(_ name: String, _ ok: Bool) { check(ok, name) }
     let fm = FileManager.default
     let dir = fm.temporaryDirectory.appendingPathComponent("format4-\(UUID().uuidString)")
@@ -38,7 +38,7 @@ func runFormatVersionChecks() {
            refusals == ["glyphs", "glyphspackage", "ufo", "designspace"] && sourcesRefused
            && (try? Data(contentsOf: fixture)) == original)
     expect("mensagem explica o motivo e o que fazer",
-           FontFileError.formatVersionReadOnly(4).localizedDescription.contains("formato Glyphs 4")
+           FontFileError.formatVersionReadOnly(4).localizedDescription.contains("versão 4 do formato")
            && FontFileError.formatVersionReadOnly(4).localizedDescription.contains("Exportar"))
 
     // A format 4 package (fontinfo.plist says 4) is read-only too.
@@ -178,7 +178,7 @@ func runComponentAlignmentChecks() {
 
 /// A format 4 package keeps kerning, the note and feature code in their own files.
 func runPackage4Checks() {
-    section("Pacote Glyphs 4")
+    section("Pacote na versão 4 do formato")
     let fm = FileManager.default
     let pkg = fm.temporaryDirectory.appendingPathComponent("p4-\(UUID().uuidString).glyphspackage")
     defer { try? fm.removeItem(at: pkg) }
