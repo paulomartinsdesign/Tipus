@@ -276,8 +276,8 @@ extension EditorView {
         guard !lineNames.isEmpty else { return NSSound.beep() }
         let selected = textSelection.clamped(to: lineNames.count).indices
         let names = selected.isEmpty ? lineNames : selected.map { lineNames[$0] }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(session.font.editText(forNames: names), forType: .string)
+        editPasteboard.clearContents()
+        editPasteboard.setString(session.font.editText(forNames: names), forType: .string)
     }
 
     /// ⌘X with the text tool: copies the selected stretch and takes it out.
@@ -291,8 +291,8 @@ extension EditorView {
     /// ⌘V with the text tool: the pasted text's glyphs at the caret, in place
     /// of the selected stretch.
     @objc func paste(_ sender: Any?) {
-        if tool != .text { return pasteShapes() }
-        guard let text = NSPasteboard.general.string(forType: .string) else { return NSSound.beep() }
+        if tool != .text { return pasteShapes(from: editPasteboard) }
+        guard let text = editPasteboard.string(forType: .string) else { return NSSound.beep() }
         let names = session.font.editNames(inText: text)
         guard !names.isEmpty else { return NSSound.beep() }
         insertGlyphs(names)
@@ -312,8 +312,8 @@ extension EditorView {
     /// nothing is selected).
     func copyShapes() {
         guard let data = shapeClip?.data() else { return NSSound.beep() }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setData(data, forType: NSPasteboard.PasteboardType(LayerClip.pasteboardType))
+        editPasteboard.clearContents()
+        editPasteboard.setData(data, forType: NSPasteboard.PasteboardType(LayerClip.pasteboardType))
     }
 
     /// ⌘X: copies the selected shapes and removes them (whole paths).
@@ -332,16 +332,31 @@ extension EditorView {
     }
 
     /// ⌘V: the copied shapes into the current layer, selected.
-    func pasteShapes() {
-        guard let data = NSPasteboard.general.data(forType: NSPasteboard.PasteboardType(LayerClip.pasteboardType))
-                ?? NSPasteboard.general.data(forType: NSPasteboard.PasteboardType(LayerClip.legacyPasteboardType)),
-              let clip = LayerClip.from(data), !clip.isEmpty, session.currentLayer != nil else { return NSSound.beep() }
+    func pasteShapes(from board: NSPasteboard) {
+        if let clip = VectorPaste.native(from: board) { return insertShapes(clip, external: false) }
+        if let clip = VectorPaste.external(from: board) { return insertShapes(clip, external: true) }
+        toolPalette.message("Sem contornos. No Illustrator, ative PDF na área de transferência e copie novamente.", in: self)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.toolPalette.hideMessage() }
+        NSSound.beep()
+    }
+
+    func insertShapes(_ clip: LayerClip, external: Bool) {
+        guard !clip.isEmpty, session.currentLayer != nil else { return NSSound.beep() }
+        toolPalette.hideMessage()
+        if external, tool != .select { tool = .select }
         var added: (paths: Range<Int>, components: Range<Int>, anchors: Range<Int>) = (0..<0, 0..<0, 0..<0)
         session.mutateCurrentLayer { added = $0.paste(clip) }
         guard let layer = session.currentLayer else { return }
         session.selection = Set(added.paths.flatMap { p in layer.paths[p].nodes.indices.map { NodeRef(path: p, node: $0) } })
         session.selectedComponents = Set(added.components)
         session.selectedAnchors = Set(added.anchors)
+        session.selectedGuides.removeAll()
+        if external, !bounds.isEmpty {
+            let visible = bounds.insetBy(dx: 12, dy: 12)
+            if clip.paths.contains(where: { path in
+                path.nodes.contains { !visible.contains(toView($0.point)) }
+            }) { fitToView() }
+        }
         needsDisplay = true
     }
 

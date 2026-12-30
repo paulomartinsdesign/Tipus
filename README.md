@@ -55,7 +55,14 @@
 
 O Tipus abre documentos `.glyphs`, `.glyphspackage`, UFO e DesignSpace. O formato 4 é somente leitura. Para preservar um arquivo de versão 2, use **Salvar cópia em Glyphs 2…**.
 
-O exportador nativo gera TTF e OTF/CFF estáticos. Há opções WOFF e WOFF2. Fontes variáveis usam fontmake. WOFF2 e a compilação de recursos OpenType no fluxo nativo dependem de ferramentas Python. Esta versão ainda não abre TTF e OTF compilados para edição direta.
+O exportador nativo gera TTF e OTF/CFF estáticos. Há opções WOFF e WOFF2. Fontes variáveis usam fontmake. WOFF2 e a compilação de recursos OpenType no fluxo nativo dependem de ferramentas Python.
+
+### Novidades em desenvolvimento
+
+Os dois recursos abaixo estão disponíveis ao [compilar a branch `main`](#compilar-a-partir-do-código). O DMG 0.1.0 é anterior a essas mudanças.
+
+- [Abra uma fonte TTF ou OTF](docs/GUIA.md#abrir-uma-fonte-ttf-ou-otf) com **⌘O** para editar os glifos sem instalar a fonte. **⌘S** cria um projeto separado. A importação usa uma única mestra e tem limites para recursos OpenType e fontes variáveis.
+- [Cole vetores do Illustrator](docs/FERRAMENTAS.md#colar-vetores-do-illustrator) com **⌘V** para editar os nós e as curvas no glifo. O Tipus lê PDF e SVG simples da área de transferência.
 
 Consulte [exportação e dependências](docs/GUIA.md#export) e [limites e proteção de documentos](docs/GUIA.md#limites-e-proteção-de-documentos). Execute apenas scripts e plugins de confiança, pois eles têm as permissões da sua conta.
 
@@ -64,13 +71,13 @@ Consulte [exportação e dependências](docs/GUIA.md#export) e [limites e prote�
 O Tipus usa Swift, AppKit e Swift Package Manager. Com macOS 13 ou posterior e as Command Line Tools instaladas, execute no Terminal os comandos abaixo. O projeto declara Swift 5.9 ou posterior e foi testado com Swift 6.4.4.
 
 ```sh
-git clone --branch v0.1.0 --depth 1 https://github.com/paulomartinsdesign/Tipus.git
+git clone --branch main --depth 1 https://github.com/paulomartinsdesign/Tipus.git
 cd Tipus
 TIPUS_BUILD_JOBS=1 ./build-app.sh
 open build/Tipus.app
 ```
 
-O DMG é exclusivo para Apple Silicon. A compilação em Mac Intel ainda não foi verificada.
+Para compilar o código da versão 0.1.0, substitua `--branch main` por `--branch v0.1.0` no primeiro comando. O DMG é exclusivo para Apple Silicon. A compilação em Mac Intel ainda não foi verificada.
 
 ## Documentação e colaboração
 

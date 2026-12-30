@@ -152,7 +152,7 @@ extension MainWindowController {
 
     private func runExport(_ settings: ExportSettings, to folder: URL, allowIncomplete: Bool = false) {
         let font = session.font
-        let savedFile = fileURL
+        let savedFile = fileURL, original = legacySourceURL
         let modified = session.hasUnsavedChanges
         window?.title = "Exportando…"
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
@@ -160,7 +160,7 @@ extension MainWindowController {
                 try FontExport.export(font: font, savedFile: savedFile, isModified: modified,
                                       format: settings.format, to: folder, python: settings.python,
                                       backend: settings.backend, flavors: settings.flavors,
-                                      options: settings.options, allowIncomplete: allowIncomplete)
+                                      options: settings.options, allowIncomplete: allowIncomplete, protecting: original)
             }
             DispatchQueue.main.async {
                 guard let self else { return }

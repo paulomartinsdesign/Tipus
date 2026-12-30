@@ -1,6 +1,7 @@
 import Foundation
 
 public enum FontFileError: Error, LocalizedError, Equatable {
+    case compiledDestination
     case ufoNeedsOneMaster
     case legacySourceWouldBeOverwritten
     case unsupportedTransform(glyph: String, layer: String, item: String)
@@ -10,6 +11,8 @@ public enum FontFileError: Error, LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
+        case .compiledDestination:
+            return "Escolha outro destino. Salve o projeto como .glyphs e use Exportar para gerar uma nova fonte TTF ou OTF."
         case .ufoNeedsOneMaster: return "Um UFO guarda um master só; salve como DesignSpace ou Glyphs."
         case .unsupportedTransform(let glyph, let layer, let item):
             return "O formato Glyphs 3 não preserva a transformação de \(item) no glifo “\(glyph)” (camada \(layer)). "
@@ -41,8 +44,20 @@ extension FontDocument {
 
 /// Opens and saves font sources by file extension.
 public enum FontFile {
-    /// Extensions that can be opened.
-    public static let readable = ["glyphs", "glyphspackage", "ufo", "designspace"]
+    /// A compiled font opens as an independent source document.
+    public static let compiled = ["ttf", "otf"]
+    public static let readable = writable + compiled
+
+    public static func isCompiled(_ url: URL) -> Bool {
+        compiled.contains(url.pathExtension.lowercased())
+    }
+
+    public static func protectCompiledSource(_ source: URL?, from output: URL) throws {
+        if let source, isCompiled(source), !isSeparate(output, from: [source]) {
+            throw FontFileError.compiledDestination
+        }
+    }
+
     /// Extensions that keep everything the document holds when saved.
     public static let native = ["glyphs", "glyphspackage"]
     /// Extensions that can be saved to: the native ones, then UFO (one master)
@@ -50,6 +65,7 @@ public enum FontFile {
     public static let writable = native + ["ufo", "designspace"]
 
     public static func read(url: URL) throws -> FontDocument {
+        if isCompiled(url) { return try CompiledFont.read(url: url) }
         switch url.pathExtension.lowercased() {
         case "glyphspackage": return try GlyphsPackage.read(url: url)
         case "ufo": return try UFOFormat.read(url: url)
@@ -62,6 +78,8 @@ public enum FontFile {
     /// Frontends that know its origin pass that URL to protect the original.
     public static func write(_ font: FontDocument, to url: URL, preserving sourceURL: URL? = nil,
                              imageSource: URL? = nil) throws {
+        if isCompiled(url) { throw FontFileError.compiledDestination }
+        try protectCompiledSource(sourceURL, from: url)
         if font.sourceFormatVersion < FontDocument.newestWritableFormat, let sourceURL,
            sameFile(sourceURL, url) {
             throw FontFileError.legacySourceWouldBeOverwritten

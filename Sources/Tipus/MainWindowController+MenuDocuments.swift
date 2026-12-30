@@ -25,7 +25,7 @@ extension MainWindowController {
         guard let window else { return }
         let panel = Self.fontOpenPanel()
         panel.prompt = "Importar"
-        panel.message = "Abrir Glyphs, UFO ou DesignSpace em uma cópia sem título."
+        panel.message = "Importar uma cópia sem título. " + Self.importNote
         panel.beginSheetModal(for: window) { [weak self] result in
             guard result == .OK, let self, let url = panel.url else { return }
             do {
@@ -35,6 +35,7 @@ extension MainWindowController {
                 self.show(font: font, url: nil)
                 self.editor.imageDocumentURL = url
                 self.legacySourceURL = url
+                self.updateChrome()
             } catch { self.showError(error.localizedDescription) }
         }
     }

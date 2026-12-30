@@ -36,6 +36,20 @@
     <array>
         <dict>
             <key>CFBundleTypeName</key>
+            <string>Fonte TrueType ou OpenType</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.truetype-ttf-font</string>
+                <string>public.opentype-font</string>
+                <string>com.adobe.opentype-font</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key>
             <string>Glyphs File</string>
             <key>CFBundleTypeRole</key>
             <string>Editor</string>

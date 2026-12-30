@@ -8,7 +8,7 @@ scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
 # Link the editor and core without the application's main event loop.
 grep -v '/main.swift.o$' "$bin/Tipus.product/Objects.LinkFileList" > "$scratch/objects.txt"
-probes=(vertical mixed instance gradients truetype parameter legacy proof alignment marks nodes interactions eraser toolbar shortcuts fontinfo menus welcome preview resize inspector stems layers safety audit providers)
+probes=(vertical mixed instance gradients truetype parameter legacy proof alignment marks nodes interactions eraser toolbar shortcuts fontinfo menus welcome preview resize inspector stems layers compiled vectorpaste safety audit providers)
 if (( $# )); then probes=("$@"); fi
 for probe in "${probes[@]}"; do
     if [[ "$probe" == providers ]]; then

@@ -24,6 +24,7 @@ final class EditorView: NSView {
     let pluginTool = EditorPluginTool()
     let reporters = EditorReporters()
     var session: FontSession
+    var editPasteboard: NSPasteboard = .general
     var shortcutBindings: ShortcutBindings?
     var toolChoices: [Tool: Tool] = [:]
     var eraserGesture: EraserGesture?

@@ -15,7 +15,7 @@ import TipusCore
 //       Preserve the Glyphs 2 source and relocate linked images if needed.
 //   TipusExport <input> --proof FILE.pdf [--master-id ID] [--palette-index N] [--include-inactive yes|no]
 //   TipusExport <input> --sources DIR
-//       UFO (one master) or DesignSpace + UFOs. Inputs: .glyphs, .glyphspackage, .ufo, .designspace.
+//       UFO (one master) or DesignSpace + UFOs. Inputs: .glyphs, .glyphspackage, .ufo, .designspace, .ttf, .otf.
 
 func fail(_ message: String, _ code: Int32) -> Never {
     FileHandle.standardError.write(Data((message + "\n").utf8))
@@ -112,6 +112,7 @@ do {
         result.files.forEach { print($0.path) }
     } else {
         guard positional.count >= 2 else { fail("missing output path (or --out DIR)", 2) }
+        try FontFile.protectCompiledSource(source, from: URL(fileURLWithPath: positional[1]))
         let master = positional.count > 2 ? positional[2] : nil
         var notes: [String] = []
         let data = positional[1].lowercased().hasSuffix(".otf")

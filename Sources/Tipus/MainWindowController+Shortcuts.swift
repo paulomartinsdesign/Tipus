@@ -100,6 +100,15 @@ extension MainWindowController {
     }
 
     func pasteGridGlyphs(from board: NSPasteboard) {
+        // A single selected cell is an unambiguous target for external artwork.
+        if board.availableType(from: [GlyphClipboard.type, GlyphClipboard.legacyType]) == nil,
+           overview.selectedGlyphs.count == 1, let index = overview.selectedGlyphs.first,
+           session.font.glyphs.indices.contains(index), let clip = VectorPaste.external(from: board) {
+            openGlyphInEditor(index)
+            guard session.currentGlyphIndex == index else { return NSSound.beep() }
+            editor.insertShapes(clip, external: true)
+            return
+        }
         guard let data = board.data(forType: GlyphClipboard.type) ?? board.data(forType: GlyphClipboard.legacyType),
               let clip = try? JSONDecoder().decode(GlyphClipboard.self, from: data),
               !clip.glyphs.isEmpty else { return NSSound.beep() }

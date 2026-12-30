@@ -5,9 +5,11 @@
 Editor de fontes para macOS desenvolvido em Swift e AppKit. O Tipus abre arquivos
 `.glyphs`, `.glyphspackage`, UFO e DesignSpace e oferece desenho vetorial, edição
 de métricas e kerning, interpolação, recursos OpenType e exportação.
+A versão em desenvolvimento também importa TTF e OTF.
 
 ## Primeiros passos
 
+- [Abrir uma fonte TTF ou OTF](#abrir-uma-fonte-ttf-ou-otf)
 - [Criar a primeira fonte](#janela-de-início-e-novo-projeto)
 - [Desenhar e editar contornos](FERRAMENTAS.md)
 - [Usar os menus](MENUS.md) e [personalizar atalhos](ATALHOS.md)
@@ -58,6 +60,12 @@ Scripts/validate_quiet.sh --release
 swift run TipusExport fonte.glyphs --out pasta [--format ttf|otf|variable] \
     [--backend fontmake|native] [--python caminho/do/python]
 
+# importar TTF ou OTF para um projeto editável
+swift run TipusExport Fonte.ttf --save Projeto.glyphs
+
+# importar, salvar e reexportar uma fonte de teste com componentes e ligaduras
+.venv/bin/python Scripts/validate_compiled_import.py .build/debug/TipusExport
+
 # gerar uma cópia editável do estilo na posição 0, se for estático
 swift run TipusExport fonte.glyphs --save Prova.glyphs --instance-index 0
 
@@ -87,6 +95,23 @@ scripts, nomes e decomposições) a partir do Unicode Character Database e da AG
 `roundtrip_glyphs.py ORIGINAL SALVO` compara dois `.glyphs` como dados (via
 glyphsLib) e lista o que mudou; `validate_fixtures.sh` abre e salva cada fixture
 Glyphs 3 e exige que nada mude.
+
+## Abrir uma fonte TTF ou OTF
+
+Disponível ao compilar a versão em desenvolvimento. O DMG 0.1.0 é anterior a esta função.
+
+1. Use **Arquivo → Abrir…** (⌘O) e escolha um arquivo `.ttf` ou `.otf`. Também é possível usar **Abrir com → Tipus** no Finder. A importação funciona localmente, sem instalar a fonte e sem Python.
+2. Confira o título **Cópia de…** e a contagem na base da grade. Clique duas vezes em um glifo para editar os nós, os componentes ou a largura. A grade inclui espaços, variantes e glifos sem Unicode.
+3. Pressione **⌘S** e salve o projeto em `.glyphs`. Para continuar mais tarde, reabra esse projeto. Abrir o TTF ou OTF outra vez cria uma nova cópia a partir do original.
+4. Para gerar uma fonte instalável, use **Arquivo → Exportar…** e escolha uma pasta de saída separada. Confira o resultado e os termos de licença da fonte antes de distribuí-lo.
+
+### O que a importação recupera
+
+- Cada arquivo individual gera uma mestra com os contornos vetoriais, as larguras de avanço, as métricas e os créditos disponíveis. As curvas TrueType continuam quadráticas e os contornos CFF usam curvas cúbicas. Os componentes TrueType com posição e transformação compatíveis continuam ligados aos glifos de origem. O Tipus converte outros componentes em contornos quando necessário.
+- Os glifos mantêm a ordem do arquivo e os códigos do mapa Unicode selecionado. Na ausência de nomes, o editor usa o Unicode ou um identificador como `gid37`.
+- O Tipus recupera pares horizontais de kerning de GPOS ou da tabela `kern` clássica. Converte classes em pares explícitos e pode recuperar ligaduras e substituições simples como `liga` e `salt`. Confira os recursos e o espaçamento antes de exportar.
+- Uma fonte variável abre na posição padrão. Eixos, demais posições, camadas de trabalho, imagens, cores, instruções de hinting, âncoras e regras complexas de posicionamento ou substituição ficam fora da reconstrução. O editor estima os nós suaves pelo alinhamento das alças.
+- Escolha arquivos individuais com contornos vetoriais. Coleções TTC/OTC, WOFF/WOFF2 e fontes exclusivamente de bitmap ficam fora desta importação. O leitor limita o tamanho a 128 MiB e aplica limites de complexidade a contornos, componentes e tabelas de layout. Guarde o original.
 
 ## Janela de início e novo projeto
 
@@ -118,7 +143,7 @@ Em **Arquivo → Imprimir…** (⌘P), escolha o master e, quando houver, a pale
 
 A prévia usa os dados abertos no editor, incluindo alterações ainda não salvas. Para mostrar os glifos desmarcados para exportação, marque **Incluir glifos sem exportação**. Eles recebem uma indicação na prova. As setas percorrem as páginas. **Exportar PDF…** conserva o documento exibido com contornos vetoriais e rótulos pesquisáveis. **Imprimir…** abre o painel de impressão do macOS. O papel de referência é A4.
 
-O exportador aceita também `.glyphspackage`, UFO e DesignSpace. O master é identificado pelo ID e a primeira paleta tem índice zero.
+O exportador aceita também `.glyphspackage`, UFO, DesignSpace e, na versão em desenvolvimento, TTF e OTF. O master é identificado pelo ID e a primeira paleta tem índice zero.
 
 ```bash
 swift run TipusExport Fixtures/Quantico/Quantico-Regular.glyphs --proof Quantico.pdf

@@ -10,6 +10,20 @@ Abra uma fonte e clique duas vezes em um glifo. A barra tem 14 botões centrais.
 4. Troque para o **Estilete** com **⇧E**. Arraste de dentro para fora da forma até cruzar uma borda. Um X azul indica duas pontas abertas que ocupam a mesma posição. Com a seta, arraste uma ponta para separá-las. Desfaça as edições e atravesse a forma de um lado ao outro para obter dois contornos fechados.
 5. Segure **Espaço** para conferir o preenchimento e arrastar o desenho. Solte para voltar à ferramenta anterior.
 
+## Colar vetores do Illustrator
+
+Na versão em desenvolvimento, copie o desenho sem exportar um arquivo intermediário.
+
+1. Selecione os caminhos no Illustrator e pressione **⌘C**.
+2. No Tipus, abra o glifo com um clique duplo, escolha a seta de seleção e pressione **⌘V**. Também é possível selecionar uma única célula na grade e colar diretamente. Com a ferramenta Texto, **⌘V** continua inserindo texto.
+3. Os novos contornos chegam selecionados na camada ativa. Arraste a seleção para posicioná-la ou clique fora e selecione um nó para editar a curva. **⌘Z** desfaz toda a colagem em uma etapa.
+
+O canto inferior esquerdo do conjunto fica na origem do glifo. A distância entre as formas e a largura do glifo são mantidas. Em PDF, cada ponto corresponde a uma unidade da fonte. Se a altura das maiúsculas for 700, experimente um desenho de 700 pt de altura.
+
+Se o desenho não aparecer, marque **PDF** em **Illustrator → Preferências → Gerenciamento da área de transferência** e copie a seleção novamente. O Tipus também aceita SVG simples, inclusive como código. Quando os dois formatos estão disponíveis, usa o PDF. Veja as [opções da área de transferência da Adobe](https://helpx.adobe.com/br/illustrator/desktop/manage-objects/edit-objects/copy-artwork-using-clipboard.html).
+
+O Tipus importa a geometria. Um traço aberto continua sendo uma linha central editável. Para conservar a espessura como parte do desenho, expanda o traço antes de copiar. Converta texto em contornos e confira máscaras, efeitos e preenchimentos complexos. Imagens de bitmap, cores e estilos não são importados como contornos. O formato AICB sozinho não é aceito.
+
 ## Ferramentas e atalhos padrão
 
 | Ferramenta | Tecla | Gesto |

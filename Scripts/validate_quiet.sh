@@ -15,6 +15,7 @@ function run_with_background_priority() {
 run_with_background_priority Scripts/swift_build.sh
 run_with_background_priority .build/debug/TipusSelfTest
 run_with_background_priority Scripts/validate_text_editor.sh
+run_with_background_priority .venv/bin/python -B Scripts/validate_compiled_import.py .build/debug/TipusExport
 run_with_background_priority .venv/bin/python -B Scripts/validate_provenance.py
 run_with_background_priority Scripts/validate_fixtures.sh
 run_with_background_priority swift Scripts/validate_proof_cli.swift .build/debug/TipusExport

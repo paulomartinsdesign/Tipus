@@ -16,12 +16,13 @@ public enum FontExport {
                               format: ExportFormat, to destination: URL,
                               python: String? = nil, backend: ExportBackend? = nil,
                               flavors: Set<WebFlavor> = [.plain],
-                              options: ExportOptions = ExportOptions(), allowIncomplete: Bool = false) throws -> ExportResult {
+                              options: ExportOptions = ExportOptions(), allowIncomplete: Bool = false,
+                              protecting original: URL? = nil) throws -> ExportResult {
         if backend == .native && format == .variable { throw FontExportError.nativeOnlyTTF(format) }
         let fontmake = backend == .native ? nil : FontmakeExporter.find(preferred: python)
         return try export(font: font, savedFile: savedFile, isModified: isModified, format: format,
                           to: destination, fontmake: fontmake, backend: backend, flavors: flavors,
-                          python: python, options: options, allowIncomplete: allowIncomplete)
+                          python: python, options: options, allowIncomplete: allowIncomplete, protecting: original)
     }
 
     /// Same, with the fontmake runner given (nil when it is not available).
@@ -29,7 +30,8 @@ public enum FontExport {
                               format: ExportFormat, to destination: URL,
                               fontmake: FontmakeExporter?, backend: ExportBackend? = nil,
                               flavors: Set<WebFlavor> = [.plain], python: String? = nil,
-                              options: ExportOptions = ExportOptions(), allowIncomplete: Bool = false) throws -> ExportResult {
+                              options: ExportOptions = ExportOptions(), allowIncomplete: Bool = false,
+                              protecting original: URL? = nil) throws -> ExportResult {
         var notes: [String] = []
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("tipus-export-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
@@ -85,6 +87,11 @@ public enum FontExport {
         let metadata = web ? try WOFFMetadata.payloads(font: font, files: files, format: format, backend: used) : [:]
         files = try applyFlavors(flavors, to: files, metadata: metadata,
                                  python: fontmake?.python ?? FeatureCompiler.findPython(preferred: python), notes: &notes)
+        for file in files {
+            let target = destination.appendingPathComponent(file.lastPathComponent)
+            try FontFile.protectCompiledSource(savedFile, from: target)
+            try FontFile.protectCompiledSource(original, from: target)
+        }
         return ExportResult(files: try move(files, to: destination), backend: used, notes: notes)
     }
 

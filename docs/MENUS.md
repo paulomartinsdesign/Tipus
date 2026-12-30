@@ -6,13 +6,15 @@ Para experimentar os comandos de desenho, abra uma fonte, clique duas vezes em u
 
 - **Novo** (⌘N) abre diretamente um documento de 66 glifos. **Novo projeto…** (⌥⌘N) mostra a [galeria de escritas](GUIA.md#janela-de-início-e-novo-projeto). **Novo a partir de conjuntos de glifos…** abre a mesma galeria com foco na busca.
 - Em **Dados da fonte** na galeria, ajuste a família e as unidades por em. Com **Preparar glifos para** desligado, o projeto começa só com o espaço.
+- **Abrir…** (⌘O) também [importa fontes TTF e OTF](GUIA.md#abrir-uma-fonte-ttf-ou-otf) como projetos editáveis na versão em desenvolvimento.
 - **Abrir recentes** usa a lista da janela de início. Limpar o menu conserva os arquivos no disco. **Abrir…** e a troca de documento pelos recentes pedem confirmação quando há alterações pendentes.
 - **Salvar Tudo** grava a fonte da janela e suas abas. O aplicativo edita uma fonte por vez. **Reverter…** recupera a última versão aberta ou salva em memória, com confirmação e um passo de desfazer. Não relê mudanças feitas fora do aplicativo.
-- **Importar** abre uma cópia sem título de uma fonte gravável ou carrega uma lista de glifos em UTF-8 para revisão antes da criação. A proteção de formatos somente leitura continua ativa.
+- **Importar** abre uma cópia editável de um projeto gravável, de um TTF ou de um OTF. Também carrega uma lista de glifos em UTF-8 para revisão antes da criação. A proteção de formatos somente leitura continua ativa.
 - **Dados da fonte…** abre as seis abas de configuração. **Exportar…** gera as fontes finais. **Gerar instância editável…** cria uma instância por vez. **Imprimir…** abre a prova em PDF, com impressão opcional.
 
 ## Editar e Glifo
 
+- **Colar** (⌘V) também [insere contornos em PDF ou SVG](FERRAMENTAS.md#colar-vetores-do-illustrator) no editor ou em uma única célula selecionada na grade da versão em desenvolvimento.
 - Na grade, **Cortar**, **Copiar** e **Colar** incluem as camadas. **Inverter seleção** considera só os glifos visíveis. **Info para seleção** informa nomes, códigos e larguras ou, ao desenhar, os objetos selecionados e os limites dos nós.
 - **Manter as seleções sincronizadas nas camadas** conserva os nós quando os contornos e tipos de ponto correspondem, as âncoras pelo nome e os componentes pela posição e referência. A seleção de guias é local. **Mostrar todas as mestras** sobrepõe os contornos das outras mestras.
 - **Validar fonte…** verifica nomes, códigos Unicode, referências a componentes, métricas e compatibilidade. **Comparar fontes…** compara com outro arquivo e **Comparar família…** aceita vários. O relatório inclui cobertura, Unicode, mestras, largura e desenho da primeira camada. Essa conferência não substitui uma prova de exportação.

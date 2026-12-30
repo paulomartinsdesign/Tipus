@@ -62,7 +62,7 @@ O perfil **Tipus** reserva ⌘1–9 para as mestras. O **Clássico** usa essas t
 | Duplo clique | Abrir o glifo |
 | ⌘↓ ou ⌘ + duplo clique | Reunir a seleção na mesma aba de edição |
 | ⌘D | Duplicar a seleção |
-| ⌘X, ⌘C e ⌘V | Cortar, copiar e colar glifos no Tipus |
+| ⌘X, ⌘C e ⌘V | Cortar, copiar e colar glifos ou formas. Na versão em desenvolvimento, ⌘V também [cola vetores do Illustrator](FERRAMENTAS.md#colar-vetores-do-illustrator) |
 | ⌘⌫ | Pedir confirmação para excluir a seleção |
 | Clique direito | Consultar as informações do glifo |
 

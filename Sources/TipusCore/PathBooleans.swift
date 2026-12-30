@@ -48,7 +48,10 @@ struct PathSegments {
             if node.type.isOnCurve { end(node) } else { pending.append(node.point) }
         }
         if closed {
-            end(Node(x: start.x, y: start.y, type: pending.isEmpty ? .line : (pending.count == 2 ? .curve : .qcurve)))
+            // Two handles before the first node may be consecutive quadratic
+            // controls with an implied midpoint, not a cubic closing segment.
+            let cubic = pending.count == 2 && nodes[0].type != .qcurve
+            end(Node(x: start.x, y: start.y, type: pending.isEmpty ? .line : (cubic ? .curve : .qcurve)))
         }
     }
 

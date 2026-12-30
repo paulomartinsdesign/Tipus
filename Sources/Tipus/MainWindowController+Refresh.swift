@@ -112,7 +112,13 @@ extension MainWindowController {
 
     func updateChrome() {
         window?.title = "\(session.font.familyName) — \(ProductIdentity.name)"
-        documentTitle.stringValue = fileURL?.lastPathComponent ?? "Sem título"
+        if let source = importedFontURL {
+            documentTitle.stringValue = "Cópia de \(source.lastPathComponent)"
+            documentTitle.toolTip = Self.importNote
+        } else {
+            documentTitle.stringValue = fileURL?.lastPathComponent ?? "Sem título"
+            documentTitle.toolTip = nil
+        }
         documentFamily.stringValue = session.font.familyName + (session.hasUnsavedChanges ? " — Editado" : "")
         fontTab.toolTip = documentName
         if let index = openedGlyphIndex, session.font.glyphs.indices.contains(index) {

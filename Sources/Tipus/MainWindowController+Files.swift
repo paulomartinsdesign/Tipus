@@ -59,9 +59,17 @@ extension MainWindowController {
         window?.isDocumentEdited = recovered
     }
 
+    var importedFontURL: URL? {
+        guard fileURL == nil, let source = legacySourceURL, FontFile.isCompiled(source) else { return nil }
+        return source
+    }
+
+    static let importNote = "TTF e OTF abrem como cópias editáveis de uma só mestra. Em fontes variáveis, apenas a posição padrão. Recursos OpenType, cores e hinting podem se perder."
+
     static func fontOpenPanel() -> NSOpenPanel {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = FontFile.readable.compactMap { UTType(filenameExtension: $0) }
+        panel.message = importNote
         panel.allowsMultipleSelection = false
         // .glyphspackage and .ufo are folders unless the system knows their types.
         panel.canChooseDirectories = true
@@ -91,7 +99,7 @@ extension MainWindowController {
             editor.imageDocumentURL = url
             // A newer Glyphs format opens read-only: no file to save back to.
             fileURL = FontFile.writable.contains(url.pathExtension.lowercased()) && !font.isReadOnlyFormat ? url : nil
-            legacySourceURL = font.sourceFormatVersion < FontDocument.newestWritableFormat ? fileURL : nil
+            legacySourceURL = FontFile.isCompiled(url) || font.sourceFormatVersion < FontDocument.newestWritableFormat ? url : nil
             filter = GlyphFilter()
             sidebar.resetFilter()
             openedGlyphIndex = nil
@@ -153,7 +161,10 @@ extension MainWindowController {
         row.edgeInsets = NSEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
         panel.accessoryView = row
         var base = fileURL?.deletingPathExtension().lastPathComponent ?? session.font.familyName
-        if let original = legacySourceURL, original == fileURL {
+        if let source = importedFontURL {
+            base = source.deletingPathExtension().lastPathComponent
+            panel.message = "Salve o projeto editável em um novo arquivo. A fonte original será preservada."
+        } else if let original = legacySourceURL, original == fileURL {
             base += "-v3"
             panel.directoryURL = original.deletingLastPathComponent()
             panel.message = "Salvar em formato Glyphs cria uma cópia em versão 3. Alguns campos do formato antigo podem não ser convertidos."
@@ -220,6 +231,7 @@ extension MainWindowController {
             session.markSaved()
             recovery.clear()
             fileURL = url
+            updateChrome()
             window?.isDocumentEdited = false
             return true
         } catch {
