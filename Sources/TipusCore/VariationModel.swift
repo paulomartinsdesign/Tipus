@@ -10,8 +10,8 @@ public enum VariationModelError: Error, LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .duplicateLocations: return "Two masters share the same location."
-        case .noBaseMaster: return "No master sits at the default location."
+        case .duplicateLocations: return "Duas mestras ocupam a mesma posição nos eixos."
+        case .noBaseMaster: return "Nenhuma mestra ocupa a posição padrão dos eixos."
         }
     }
 }

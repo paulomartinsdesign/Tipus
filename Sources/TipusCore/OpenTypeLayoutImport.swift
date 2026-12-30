@@ -5,32 +5,97 @@ import Foundation
 struct OpenTypeLayoutImport {
     private let count: Int
     private var work = 4_000_000
-    private var pairs: [Int: Int] = [:]
+    // Two consecutive ValueRecords, each in x/y placement, x/y advance order.
+    private typealias Adjustment = SIMD8<Int64>
+    private var pairs: [Int: Adjustment] = [:]
 
     static func apply(_ tables: [String: FontBytes], to font: inout FontDocument, master: String, names: [String]) {
-        font.kerning[master] = kerning(tables, names: names)
         if let gsub = tables["GSUB"] {
             var reader = Self(count: names.count)
             font.features = (try? reader.substitutions(gsub, names: names)) ?? []
         }
+        kerning(tables, to: &font, master: master, names: names)
     }
 
-    private static func kerning(_ tables: [String: FontBytes], names: [String]) -> [String: [String: Double]]? {
+    private static func kerning(_ tables: [String: FontBytes], to font: inout FontDocument,
+                                master: String, names: [String]) {
         var reader = Self(count: names.count)
         if let gpos = tables["GPOS"] {
             do { try reader.positioning(gpos) }
             catch { reader = Self(count: names.count) }
         }
-        if reader.pairs.isEmpty, let kern = tables["kern"] {
+        let legacy = reader.pairs.isEmpty
+        if legacy, let kern = tables["kern"] {
             do { try reader.legacy(kern) }
-            catch { return nil }
+            catch { return }
         }
-        guard !reader.pairs.isEmpty else { return nil }
-        var result: [String: [String: Double]] = [:]
-        for (key, value) in reader.pairs where value != 0 {
-            result[names[key >> 16], default: [:]][names[key & 65535]] = Double(value)
+        guard !reader.pairs.isEmpty else { return }
+        let rtl = font.glyphs.map { $0.rtlPositioningTag != nil }
+        var left: [String: [String: Double]] = [:], right: [String: PlistExtras] = [:]
+        var rules: [Int: String] = [:]
+        for (key, value) in reader.pairs where value != .zero {
+            let a = key >> 16, b = key & 65535
+            let isRTL = rtl[a] || rtl[b]
+            let advance = value[2]
+            let standard = Adjustment(isRTL && !legacy ? advance : 0, 0, advance, 0, 0, 0, 0, 0)
+            if value != standard {
+                // A single kerning number cannot encode placement of the second
+                // glyph. Keep the complete pair as editable feature code instead.
+                guard validIdentifier(names[a]), validIdentifier(names[b]),
+                      (0..<8).allSatisfy({ Int16(exactly: value[$0]) != nil }) else { continue }
+                let first = "<\(value[0]) \(value[1]) \(value[2]) \(value[3])>"
+                let second = "<\(value[4]) \(value[5]) \(value[6]) \(value[7])>"
+                rules[key] = "pos \\\(names[a]) \(first) \\\(names[b]) \(second);"
+            } else if isRTL {
+                right[names[a], default: [:]][names[b]] = .number(String(advance))
+            } else {
+                left[names[a], default: [:]][names[b]] = Double(advance)
+            }
         }
-        return result
+        if !left.isEmpty { font.kerning[master] = left }
+        if !right.isEmpty {
+            font.extra["kerningRTL"] = .dict([master: .dict(right.mapValues(PlistValue.dict))])
+        }
+        if !rules.isEmpty {
+            // Declare the original scripts explicitly. Otherwise ufo2ft can
+            // attach the manual pairs only to DFLT and the numeric ones to latn.
+            if let gpos = tables["GPOS"], let scripts = try? gpos.slice(gpos.word(4)),
+               let n = try? scripts.word(0), n <= 512 {
+                var tags = Set<String>()
+                for i in 0..<n {
+                    guard let raw = try? scripts.tag(2 + i * 6) else { continue }
+                    let tag = raw.trimmingCharacters(in: .whitespaces)
+                    guard !tag.isEmpty, tag.utf8.allSatisfy({ (97...122).contains($0) || (48...57).contains($0) }) else { continue }
+                    tags.insert(tag)
+                }
+                if !tags.isEmpty {
+                    let languages = (["DFLT"] + tags.sorted()).map { "languagesystem \($0) dflt;" }
+                    font.featurePrefixes.append(FeaturePrefix(name: "Languagesystems", code: languages.joined(separator: "\n")))
+                }
+            }
+            // ufo2ft inserts the numeric pairs here when a manual kern feature exists.
+            let code = ["# Automatic Code"] + rules.keys.sorted().compactMap { rules[$0] }
+            font.features.append(Feature(tag: "kern", code: code.joined(separator: "\n")))
+        }
+    }
+
+    private static func validIdentifier(_ name: String) -> Bool {
+        guard name.utf8.count <= 63, let first = name.utf8.first, !(48...57).contains(first) else { return false }
+        return name.utf8.allSatisfy { (65...90).contains($0) || (97...122).contains($0) ||
+            (48...57).contains($0) || $0 == 46 || $0 == 95 || $0 == 45 }
+    }
+
+    private func adjustment(_ sub: FontBytes, _ offset: Int, _ f1: Int, _ f2: Int) throws -> Adjustment {
+        var value = Adjustment.zero
+        for i in 0..<8 {
+            let format = i < 4 ? f1 : f2
+            let bit = 1 << (i % 4)
+            if format & bit == 0 { continue }
+            // Device offsets take up space, even though only the base values are editable.
+            let index = (i < 4 ? 0 : f1.nonzeroBitCount) + (format & (bit - 1)).nonzeroBitCount
+            value[i] = Int64(try sub.signed(offset + 2 * index))
+        }
+        return value
     }
 
     private mutating func spend(_ n: Int = 1) throws {
@@ -51,7 +116,8 @@ struct OpenTypeLayoutImport {
                 try spend()
                 let key = try sub.long(14 + i * 6), value = try sub.signed(18 + i * 6)
                 if key >> 16 < count, key & 65535 < count {
-                    pairs[key] = (flags & 8 == 0 ? pairs[key] ?? 0 : 0) + value
+                    if flags & 8 != 0 { pairs[key] = .zero }
+                    pairs[key, default: .zero][2] += Int64(value)
                 }
             }
         }
@@ -80,9 +146,8 @@ struct OpenTypeLayoutImport {
                     sub = try sub.slice(sub.long(4))
                 }
                 let f1 = try sub.word(4), f2 = try sub.word(6)
-                guard f1 & 4 != 0, f1 | f2 <= 255 else { continue }
+                guard (f1 | f2) & 15 != 0, f1 | f2 <= 255 else { continue }
                 let stride = 2 * (f1.nonzeroBitCount + f2.nonzeroBitCount)
-                let advance = 2 * (f1 & 3).nonzeroBitCount
                 let left = try coverage(sub.slice(sub.word(2)))
                 switch try sub.word(0) {
                 case 1:
@@ -94,8 +159,8 @@ struct OpenTypeLayoutImport {
                             let p = 2 + k * (2 + stride), second = try set.word(p)
                             let key = first << 16 | second
                             guard second < count, seen.insert(key).inserted else { continue }
-                            let n = try set.signed(p + 2 + advance)
-                            if n != 0 { pairs[key, default: 0] += n }
+                            let n = try adjustment(set, p + 2, f1, f2)
+                            if n != .zero { pairs[key, default: .zero] &+= n }
                             if seen.count > 300_000 { throw FontImportError.tooLarge }
                         }
                     }
@@ -108,13 +173,13 @@ struct OpenTypeLayoutImport {
                     let byColumn = Dictionary(grouping: second.indices, by: { second[$0] })
                     for (r, a) in byRow {
                         for (c, b) in byColumn {
-                            let n = try sub.signed(16 + (r * cols + c) * stride + advance)
-                            if n == 0 { continue }
+                            let n = try adjustment(sub, 16 + (r * cols + c) * stride, f1, f2)
+                            if n == .zero { continue }
                             try spend(a.count * b.count)
                             for l in a {
                                 for r in b {
                                     let key = l << 16 | r
-                                    if !seen.contains(key) { pairs[key, default: 0] += n }
+                                    if !seen.contains(key) { pairs[key, default: .zero] &+= n }
                                     if pairs.count > 300_000 { throw FontImportError.tooLarge }
                                 }
                             }
@@ -199,9 +264,7 @@ extension OpenTypeLayoutImport {
         func identifier(_ gid: Int) -> String? {
             guard names.indices.contains(gid) else { return nil }
             let name = names[gid]
-            guard name.utf8.count <= 63, let first = name.utf8.first, !(48...57).contains(first),
-                  name.utf8.allSatisfy({ (65...90).contains($0) || (97...122).contains($0) ||
-                      (48...57).contains($0) || $0 == 46 || $0 == 95 }) else { return nil }
+            guard Self.validIdentifier(name) else { return nil }
             return name
         }
         for j in 0..<(try lookup.word(4)) {

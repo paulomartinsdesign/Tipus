@@ -1,5 +1,24 @@
 import Foundation
 
+extension Glyph {
+    /// Use the same script classification for importing pairs and exporting them.
+    var rtlPositioningTag: String? {
+        let script = unicode.flatMap { GlyphData.properties(of: $0)?.script }
+            ?? GlyphData.info(forName: name).script
+        switch script {
+        case "Arabic": return "arab"
+        case "Hebrew": return "hebr"
+        case "Syriac": return "syrc"
+        case "Thaana": return "thaa"
+        case "Nko": return "nko "
+        case "Adlam": return "adlm"
+        case "Samaritan": return "samr"
+        case "Mandaic": return "mand"
+        default: return nil
+        }
+    }
+}
+
 /// Where a part of the assembled feature file came from, to point errors at it.
 public struct FeatureSection: Hashable, Sendable {
     public enum Kind: String, Sendable { case prefix, glyphClass, feature, generated }
@@ -55,11 +74,7 @@ extension FontDocument {
     private var rtlPositioningScripts: [String] {
         var tags = Set<String>()
         for glyph in glyphs where glyph.export {
-            let script = glyph.unicode.flatMap { GlyphData.properties(of: $0)?.script }
-                ?? GlyphData.info(forName: glyph.name).script
-            if script == "Arabic" { tags.insert("arab") }
-            if script == "Hebrew" { tags.insert("hebr") }
-            if tags.count == 2 { break }
+            if let tag = glyph.rtlPositioningTag { tags.insert(tag) }
         }
         return tags.sorted()
     }

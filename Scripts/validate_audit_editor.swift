@@ -1,5 +1,7 @@
 import Foundation
+import AppKit
 @testable import TipusCore
+@testable import Tipus
 
 let fm = FileManager.default
 let root = fm.temporaryDirectory.appendingPathComponent("tipus-failures-\(UUID().uuidString)")
@@ -14,6 +16,18 @@ func fails(_ operation: () throws -> Void) -> Bool {
     do { try operation(); return false } catch { return true }
 }
 let old = Data("anterior".utf8), new = Data("nova".utf8)
+for value in [0.0000000123456789, -1234.56789012345, 40.0] {
+    let token = GlyphsFile.number(value)
+    check(Double(token) == value && !token.contains("e"), "Coordinate round-trip for \(value)")
+}
+let fullDisk = Result {
+    try StagedOutput.run(in: root, names: ["Texto.ttf"]) { _ -> Void in
+        throw CocoaError(.fileWriteOutOfSpace)
+    }
+}
+if case .failure(let error) = fullDisk {
+    check(error.localizedDescription.contains("espaço suficiente"), "Localized out-of-space error during staging")
+} else { check(false, "Out-of-space error not propagated") }
 try old.write(to: file("Texto.ttf"))
 try fm.createDirectory(at: file("nova"), withIntermediateDirectories: false)
 try new.write(to: file("nova/Texto.ttf"))
@@ -27,6 +41,33 @@ let rollback = fails {
     }
 }
 check(rollback && (try? Data(contentsOf: file("Texto.ttf"))) == old, "D-03 rollback after second item fails")
+let collision = fails {
+    try StagedOutput.run(in: root, names: ["Texto.ttf"], requireNew: true) { stage in
+        try new.write(to: stage.appendingPathComponent("Texto.ttf"))
+    }
+}
+check(collision && (try? Data(contentsOf: file("Texto.ttf"))) == old, "First save never overwrites a competing file")
+let _ = NSApplication.shared
+let sheet = ExportProgressPanel()
+let cancel = sheet.contentView?.subviews.compactMap { $0 as? NSButton }.first
+check(cancel?.keyEquivalent == "\u{1b}" && cancel?.title == "Cancelar", "Export sheet offers Esc and Cancel")
+cancel?.performClick(nil)
+let cancelled = Result {
+    try sheet.control.perform { try FontExport.move([file("nova/Texto.ttf")], to: root) }
+}
+if case .failure(ExportInterruption.cancelled) = cancelled {
+    check(cancel?.isEnabled == false && (try? Data(contentsOf: file("Texto.ttf"))) == old,
+          "Cancel prevents publishing and preserves old output")
+} else { check(false, "Export cancelled by the button") }
+let timedOut = Result {
+    try ExportControl(timeout: 0).perform { try TTFExporter.data(for: .newDocument()) }
+}
+if case .failure(ExportInterruption.timedOut) = timedOut {
+    check(true, "Native export respects expired deadline")
+} else { check(false, "Expired export must stop") }
+let committing = ExportControl()
+try committing.check(beginPublishing: true)
+check(!committing.cancel(), "Cancel cannot interrupt publication")
 let plugin = file("nova/Prova.gsplugin")
 try fm.createDirectory(at: plugin, withIntermediateDirectories: false)
 try Data("{}".utf8).write(to: plugin.appendingPathComponent("plugin.json"))

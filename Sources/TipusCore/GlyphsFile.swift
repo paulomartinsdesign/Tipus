@@ -6,8 +6,8 @@ public enum GlyphsFileError: Error, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .invalidPlist: return "The file is not a valid property list."
-        case .missingRoot: return "The property list does not contain a font dictionary."
+        case .invalidPlist: return "O arquivo não contém uma lista de propriedades válida."
+        case .missingRoot: return "A lista de propriedades não contém os dados de uma fonte."
         }
     }
 }

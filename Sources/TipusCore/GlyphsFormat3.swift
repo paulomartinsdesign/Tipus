@@ -73,6 +73,19 @@ public struct Glyphs3Transform: Equatable, Sendable {
                 fields.scaleY = -fields.scaleY
             }
             fields.snapToZero()
+            // A norm can lose one ulp even for a simple rotated scale (e.g.
+            // 0.5 at 10°). Invert the larger coefficient and accept the result
+            // only if it reproduces both entries of that column exactly.
+            if kx == 0 {
+                let radians = fields.angle * .pi / 180
+                let cosR = cos(radians), sinR = sin(radians)
+                func scale(_ x: Double, _ y: Double, fallback: Double) -> Double {
+                    let s = abs(cosR) >= abs(sinR) ? x / cosR : y / sinR
+                    return s * cosR == x && s * sinR == y ? s : fallback
+                }
+                fields.scaleX = scale(a, b, fallback: fields.scaleX)
+                fields.scaleY = scale(d, -c, fallback: fields.scaleY)
+            }
             let m = fields.matrix
             let magnitude = max(1, t[0..<4].map(abs).max()!)
             if zip(m[0..<4], t[0..<4]).allSatisfy({ abs($0 - $1) <= 1e-9 * magnitude }) {

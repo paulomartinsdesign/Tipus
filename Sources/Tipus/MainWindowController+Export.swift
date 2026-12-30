@@ -1,6 +1,38 @@
 import AppKit
 import TipusCore
 
+/// Keep the document sheet open until the worker has cleaned up its files.
+final class ExportProgressPanel: NSPanel {
+    let control = ExportControl()
+    private let status = NSTextField(labelWithString: "Exportando fontes…")
+    private let button = NSButton(title: "Cancelar", target: nil, action: nil)
+
+    init() {
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 360, height: 108),
+                   styleMask: [.titled], backing: .buffered, defer: false)
+        isReleasedWhenClosed = false
+        status.font = .boldSystemFont(ofSize: 13)
+        status.frame = NSRect(x: 20, y: 72, width: 320, height: 18)
+        let indicator = NSProgressIndicator(frame: NSRect(x: 20, y: 50, width: 320, height: 16))
+        indicator.style = .bar
+        indicator.isIndeterminate = true
+        indicator.startAnimation(nil)
+        button.frame = NSRect(x: 234, y: 10, width: 112, height: 32)
+        button.target = self
+        button.action = #selector(cancelOperation(_:))
+        button.keyEquivalent = "\u{1b}"
+        contentView?.addSubview(status)
+        contentView?.addSubview(indicator)
+        contentView?.addSubview(button)
+    }
+
+    override func cancelOperation(_ sender: Any?) {
+        guard button.isEnabled else { return }
+        button.isEnabled = false
+        status.stringValue = control.cancel() ? "Cancelando exportação…" : "Finalizando exportação…"
+    }
+}
+
 extension ExportSettings {
     static let preferencesKey = "ExportSettings"
 
@@ -151,22 +183,28 @@ extension MainWindowController {
     }
 
     private func runExport(_ settings: ExportSettings, to folder: URL, allowIncomplete: Bool = false) {
+        guard let window else { return }
         let font = session.font
         let savedFile = fileURL, original = legacySourceURL
         let modified = session.hasUnsavedChanges
-        window?.title = "Exportando…"
+        let progress = ExportProgressPanel()
+        let control = progress.control
+        window.beginSheet(progress)
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let outcome = Result {
                 try FontExport.export(font: font, savedFile: savedFile, isModified: modified,
                                       format: settings.format, to: folder, python: settings.python,
                                       backend: settings.backend, flavors: settings.flavors,
-                                      options: settings.options, allowIncomplete: allowIncomplete, protecting: original)
+                                      options: settings.options, allowIncomplete: allowIncomplete, protecting: original,
+                                      control: control)
             }
             DispatchQueue.main.async {
+                window.endSheet(progress)
                 guard let self else { return }
                 self.updateChrome()
                 switch outcome {
                 case .success(let result): self.showExportResult(result)
+                case .failure(ExportInterruption.cancelled): return
                 case .failure(let error as FontExportError) where !allowIncomplete:
                     guard case .incompleteFeatures = error else {
                         return self.showError("Falha ao exportar a fonte:\n\(error.localizedDescription)")

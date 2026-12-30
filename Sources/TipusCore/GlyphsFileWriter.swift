@@ -146,16 +146,18 @@ extension GlyphsFile {
         let data = Data(try serialize(font.preparedForGlyphs3()).utf8)
         let fm = FileManager.default
         let target = url.resolvingSymlinksInPath()
-        guard fm.fileExists(atPath: target.path) else {
-            try data.write(to: url, options: [.withoutOverwriting])
-            return
-        }
-        guard (try target.resourceValues(forKeys: [.isRegularFileKey])).isRegularFile == true else {
+        let exists = fm.fileExists(atPath: target.path)
+        if exists, try target.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile != true {
             throw OutputError("O destino precisa ser um arquivo regular.")
         }
         // Copy first so Finder tags, extended attributes and permissions survive the swap.
-        try StagedOutput.run(in: target.deletingLastPathComponent(), names: [target.lastPathComponent]) { folder in
+        try StagedOutput.run(in: target.deletingLastPathComponent(), names: [target.lastPathComponent],
+                             requireNew: !exists) { folder in
             let copy = folder.appendingPathComponent(target.lastPathComponent)
+            guard exists else {
+                try data.write(to: copy, options: [.withoutOverwriting])
+                return
+            }
             try fm.copyItem(at: target, to: copy)
             let handle = try FileHandle(forWritingTo: copy)
             defer { try? handle.close() }
@@ -288,10 +290,16 @@ extension GlyphsFile {
         if value == value.rounded(), abs(value) < 1e15 {
             return String(Int64(value))
         }
-        var s = String(format: "%.6f", value)
-        while s.hasSuffix("0") { s.removeLast() }
-        if s.hasSuffix(".") { s.removeLast() }
-        return s
+        // Preserve the shortest round-trippable digits. Some OpenStep readers
+        // interpret a scientific-notation token as a string, not a number.
+        let text = String(value)
+        guard let e = text.firstIndex(of: "e"), let exponent = Int(text[text.index(after: e)...]) else {
+            return text
+        }
+        if exponent >= 0 { return String(format: "%.0f", value) }
+        let digits = text[..<e].filter(\.isNumber)
+        let sign = value < 0 ? "-" : ""
+        return sign + "0." + String(repeating: "0", count: -exponent - 1) + digits
     }
 }
 
@@ -369,10 +377,10 @@ enum OpenStepWriter {
             }
             let d = n.doubleValue
             if d == d.rounded(), abs(d) < 1e15 { return String(n.int64Value) }
-            return String(d)
+            return GlyphsFile.number(d)
         }
         if let i = value as? Int { return String(i) }
-        if let d = value as? Double { return String(d) }
+        if let d = value as? Double { return GlyphsFile.number(d) }
         if let b = value as? Bool { return b ? "1" : "0" }
         return quote(String(describing: value))
     }

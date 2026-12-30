@@ -454,7 +454,16 @@ class _ExtraList(_List):
 
 
 def _fnum(v):
-    return {"$number": "%g" % v}
+    if isinstance(v, int):
+        return _file(v)
+    n = float(v)
+    if not math.isfinite(n):
+        raise ValueError("O valor precisa ser um número finito.")
+    if n.is_integer():
+        return _file(int(n))
+    # Keep tiny coordinates numeric for readers that do not accept exponents.
+    from decimal import Decimal
+    return {"$number": format(Decimal(str(n)), "f")}
 
 
 class GSHint(_Wrapper):

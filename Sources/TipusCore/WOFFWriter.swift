@@ -105,6 +105,7 @@ extension FontExport {
         guard flavors != [.plain], !flavors.isEmpty else { return files }
         var out: [URL] = []
         for file in files {
+            try ExportControl.current?.check()
             if flavors.contains(.plain) { out.append(file) }
             if flavors.contains(.woff) {
                 let url = file.deletingPathExtension().appendingPathExtension("woff")
@@ -142,11 +143,11 @@ extension FontExport {
                     if result.status == 0 {
                         out.append(url)
                     } else {
-                        notes.append("WOFF2 not written for \(file.lastPathComponent): fontTools needs the brotli module "
+                        notes.append("Falha ao gerar WOFF2 para \(file.lastPathComponent). Verifique o módulo brotli do fontTools "
                             + "(pip install brotli). \(result.log.split(separator: "\n").last ?? "")")
                     }
                 } else {
-                    notes.append("WOFF2 needs Python with fontTools and brotli; \(file.lastPathComponent) has no WOFF2.")
+                    notes.append("Para gerar o WOFF2 de \(file.lastPathComponent), use Python com fontTools e brotli.")
                 }
             }
             if !flavors.contains(.plain) { try? FileManager.default.removeItem(at: file) }

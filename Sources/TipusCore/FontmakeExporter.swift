@@ -7,7 +7,7 @@ public enum ExportFormat: String, CaseIterable, Sendable {
         switch self {
         case .ttf: return "TrueType (.ttf)"
         case .otf: return "OpenType CFF (.otf)"
-        case .variable: return "Variable TrueType (.ttf)"
+        case .variable: return "TrueType variável (.ttf)"
         }
     }
 }
@@ -38,15 +38,15 @@ public enum FontExportError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .needsFontmake(let format):
-            return "\(format.title) export needs fontmake, which was not found. Set the Python path in the export dialog."
+            return "Para exportar em \(format.title), selecione um Python com fontmake instalado na janela de exportação."
         case .nativeOnlyTTF(let format):
-            return "The native exporter writes static TrueType and CFF fonts; \(format.title) needs fontmake."
+            return "O exportador nativo gera fontes estáticas TrueType e CFF. Para \(format.title), escolha o fontmake."
         case .fontmakeFailed(let log):
-            return "fontmake failed:\n\(log)"
+            return "Falha ao executar o fontmake.\n\(log)"
         case .incompleteFeatures(let detail):
             return "A fonte pode sair sem kerning, marcas, ligaduras ou substituições OpenType. " + detail
         case .noOutput:
-            return "The export produced no font files."
+            return "A exportação não gerou nenhum arquivo de fonte. Verifique os formatos e as instâncias selecionadas."
         }
     }
 }
@@ -82,7 +82,7 @@ public struct FontmakeExporter: Sendable {
     public static func find(preferred: String? = nil) -> FontmakeExporter? {
         for url in candidatePythons(preferred: preferred)
         where FileManager.default.isExecutableFile(atPath: url.path) {
-            if let result = try? run(url, ["-c", "import fontmake"], in: nil), result.status == 0 {
+            if let result = try? run(url, ["-c", "import fontmake"], in: nil, timeout: 10), result.status == 0 {
                 return FontmakeExporter(python: url)
             }
         }
@@ -114,7 +114,8 @@ public struct FontmakeExporter: Sendable {
             .appendingPathComponent("tipus-fontmake-\(UUID().uuidString)")
         let output = work.appendingPathComponent("fonts")
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
-        let pathops = (try? Self.run(python, ["-c", "import pathops"], in: nil))?.status == 0
+        let pathops = (try? Self.run(python, ["-c", "import pathops"], in: nil, timeout: 10))?.status == 0
+        try ExportControl.current?.check()
         var prepared = source
         // glyphsLib reads the v2 string "0" as a truthy exports flag. Give
         // fontmake normalized numeric flags without changing the original.
@@ -152,6 +153,7 @@ public struct FontmakeExporter: Sendable {
     func rebuildCustomInstances(font: FontDocument, documentURL: URL, format: ExportFormat, output: URL, work: URL,
                                   pathops: Bool, options: ExportOptions = ExportOptions()) throws {
         for (i, instance) in font.instances.enumerated() where instance.active {
+            try ExportControl.current?.check()
             let filters = FontDocument.filters(of: instance).filter { FilterSpec.supported.contains($0.name) }
             guard !filters.isEmpty || instance.usesManualInterpolation else { continue }
             var (single, _) = try font.instanceFont(instance)
@@ -244,9 +246,12 @@ public struct FontmakeExporter: Sendable {
     static func run(_ executable: URL, _ arguments: [String], in directory: URL?,
                     cancellation: ScriptCancellation? = nil, timeout: TimeInterval? = nil) throws
         -> (status: Int32, log: String) {
+        let control = ExportControl.current
+        try control?.check()
         let process = Process()
         process.executableURL = executable
-        process.arguments = arguments
+        let tool = arguments.first == "-c"
+        process.arguments = tool ? ["-I", "-B"] + arguments : arguments
         if let directory { process.currentDirectoryURL = directory }
         let pipe = Pipe()
         process.standardOutput = pipe
@@ -256,17 +261,24 @@ public struct FontmakeExporter: Sendable {
         let input = pipe.fileHandleForReading
         defer { try? input.close() }
         let fd = input.fileDescriptor
-        let deadline = ProcessInfo.processInfo.systemUptime + (timeout ?? .infinity)
+        let deadline = ProcessInfo.processInfo.systemUptime + (timeout ?? (tool ? 300 : .infinity))
         let limit = 1 << 20
         var data = Data(), buffer = [UInt8](repeating: 0, count: 16384)
         var truncated = false
         while true {
-            if cancellation?.cancelled == true || ProcessInfo.processInfo.systemUptime >= deadline {
-                if process.isRunning { process.terminate() }
-                for _ in 0..<10 where process.isRunning { Thread.sleep(forTimeInterval: 0.02) }
-                if process.isRunning { kill(process.processIdentifier, SIGKILL) }
-                process.waitUntilExit()
-                throw OutputError(cancellation?.cancelled == true ? "Execução cancelada." : "O plugin excedeu o tempo limite.")
+            do {
+                try control?.check()
+                if cancellation?.cancelled == true { throw OutputError("Execução cancelada.") }
+                if ProcessInfo.processInfo.systemUptime >= deadline {
+                    if tool {
+                        control?.interrupt(.timedOut)
+                        throw ExportInterruption.timedOut
+                    }
+                    throw OutputError("O plugin excedeu o tempo limite.")
+                }
+            } catch {
+                stop(process)
+                throw error
             }
             var reader = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
             let ready = poll(&reader, 1, 50)
@@ -290,6 +302,22 @@ public struct FontmakeExporter: Sendable {
         }
         process.waitUntilExit()
         return (process.terminationStatus, (truncated ? "[saída abreviada]\n" : "") + String(decoding: data, as: UTF8.self))
+    }
+
+    private static func stop(_ process: Process) {
+        guard process.isRunning else { return }
+        let pid = process.processIdentifier
+        // Include subprocesses only when Foundation gave the tool its own group.
+        let grouped = pid > 1 && getpgid(pid) == pid && getpgrp() != pid
+        let target = grouped ? -pid : pid
+        func alive() -> Bool { process.isRunning || (grouped && kill(target, 0) == 0) }
+        kill(target, SIGTERM)
+        for _ in 0..<10 {
+            if !alive() { return }
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+        if alive() { kill(target, SIGKILL) }
+        for _ in 0..<25 where process.isRunning { Thread.sleep(forTimeInterval: 0.02) }
     }
 }
 

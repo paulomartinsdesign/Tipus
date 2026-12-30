@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/paulomartinsdesign/Tipus/releases/download/v0.2.0/Tipus-0.2.0-arm64.dmg"><strong>Baixar o Tipus 0.2.0</strong></a>
-  &nbsp;·&nbsp; <a href="https://github.com/paulomartinsdesign/Tipus/releases/tag/v0.2.0">Notas da versão</a>
+  <a href="https://github.com/paulomartinsdesign/Tipus/releases/download/v0.2.1/Tipus-0.2.1-arm64.dmg"><strong>Baixar o Tipus 0.2.1</strong></a>
+  &nbsp;·&nbsp; <a href="https://github.com/paulomartinsdesign/Tipus/releases/tag/v0.2.1">Notas da versão</a>
   &nbsp;·&nbsp; <a href="docs/GUIA.md">Manual</a>
   &nbsp;·&nbsp; <a href="docs/ATALHOS.md">Atalhos</a>
 </p>
@@ -24,12 +24,12 @@
 
 ## Instalar no Mac
 
-1. Baixe o [DMG da versão 0.2.0](https://github.com/paulomartinsdesign/Tipus/releases/download/v0.2.0/Tipus-0.2.0-arm64.dmg) em um Mac com chip Apple. Em caso de dúvida, consulte **menu Apple → Sobre Este Mac**.
+1. Baixe o [DMG da versão 0.2.1](https://github.com/paulomartinsdesign/Tipus/releases/download/v0.2.1/Tipus-0.2.1-arm64.dmg) em um Mac com chip Apple. Em caso de dúvida, consulte **menu Apple → Sobre Este Mac**.
 2. Se já usa o Tipus, salve seus projetos e encerre o aplicativo. Abra a imagem de disco, arraste **Tipus** para **Aplicativos** e confirme a substituição se o Finder perguntar.
 3. Ejete o disco e abra o Tipus pela pasta Aplicativos. Na janela inicial, escolha **Fonte de exemplo** para explorar o editor.
 
 > [!IMPORTANT]
-> O aplicativo tem assinatura local, sem certificado Developer ID ou notarização da Apple. O macOS pode impedir a primeira abertura. Confira a origem e a soma SHA-256 na [página da versão](https://github.com/paulomartinsdesign/Tipus/releases/tag/v0.2.0) e leia as [orientações de segurança da Apple](https://support.apple.com/pt-br/102445). Se preferir, [compile o projeto no seu Mac](#compilar-a-partir-do-código).
+> O aplicativo tem assinatura local, sem certificado Developer ID ou notarização da Apple. O macOS pode impedir a primeira abertura. Confira a origem e a soma SHA-256 na [página da versão](https://github.com/paulomartinsdesign/Tipus/releases/tag/v0.2.1) e leia as [orientações de segurança da Apple](https://support.apple.com/pt-br/102445). Se preferir, [compile o projeto no seu Mac](#compilar-a-partir-do-código).
 >
 > Use cópias dos seus projetos ao experimentar esta versão. Conversões entre formatos podem omitir informações específicas da fonte.
 
@@ -57,7 +57,14 @@ O Tipus abre documentos `.glyphs`, `.glyphspackage`, UFO e DesignSpace. O format
 
 O exportador nativo gera TTF e OTF/CFF estáticos. Há opções WOFF e WOFF2. Fontes variáveis usam fontmake. WOFF2 e a compilação de recursos OpenType no fluxo nativo dependem de ferramentas Python.
 
-### Novidades da versão 0.2.0
+### Correções da versão 0.2.1
+
+- Salve projetos e exporte fontes em discos APFS, HFS+, exFAT e FAT32. Se uma gravação em lote falhar, o Tipus tenta restaurar os arquivos anteriores.
+- A importação de fontes preserva o kerning da direita para a esquerda em escritas como hebraico e árabe. Ajustes do segundo glifo podem ser editados no recurso OpenType `kern`.
+- Use **Cancelar** ou **Esc** durante a preparação de uma exportação. O Tipus também interrompe ferramentas externas que excedem o [tempo limite](docs/GUIA.md#export).
+- Coordenadas vetoriais e anotações criadas por scripts conservam mais casas decimais. As mensagens de gravação e exportação explicam as falhas em português.
+
+### Abrir fontes e colar vetores
 
 - [Abra uma fonte TTF ou OTF](docs/GUIA.md#abrir-uma-fonte-ttf-ou-otf) com **⌘O** para editar os glifos sem instalar a fonte. **⌘S** cria um projeto separado. A importação usa uma única mestra e tem limites para recursos OpenType e fontes variáveis.
 - [Cole vetores do Illustrator](docs/FERRAMENTAS.md#colar-vetores-do-illustrator) com **⌘V** para editar os nós e as curvas no glifo. O Tipus lê PDF e SVG simples da área de transferência.
@@ -69,13 +76,13 @@ Consulte [exportação e dependências](docs/GUIA.md#export) e [limites e prote�
 O Tipus usa Swift, AppKit e Swift Package Manager. Com macOS 13 ou posterior e as Command Line Tools instaladas, execute no Terminal os comandos abaixo. O projeto declara Swift 5.9 ou posterior e foi testado com Swift 6.4.4.
 
 ```sh
-git clone --branch v0.2.0 --depth 1 https://github.com/paulomartinsdesign/Tipus.git
+git clone --branch v0.2.1 --depth 1 https://github.com/paulomartinsdesign/Tipus.git
 cd Tipus
 TIPUS_BUILD_JOBS=1 ./build-app.sh
 open build/Tipus.app
 ```
 
-Para acompanhar o desenvolvimento, substitua `--branch v0.2.0` por `--branch main` no primeiro comando. O DMG é exclusivo para Apple Silicon. A compilação em Mac Intel ainda não foi verificada.
+Para acompanhar o desenvolvimento, substitua `--branch v0.2.1` por `--branch main` no primeiro comando. O DMG é exclusivo para Apple Silicon. A compilação em Mac Intel ainda não foi verificada.
 
 ## Documentação e colaboração
 

@@ -215,12 +215,21 @@ func runScriptChecks() {
         layer.hints[1].name = "_corner.curvy"
         a = GSAnnotation()
         a.text = "ver serifa"
-        a.position = (40, 10)
+        a.position = (1234.5678, -0.0000123456789)
+        a.width = 123.4567890123
+        a.angle = -13.2516789
         layer.annotations.append(a)
         del layer.hints[0]
         print(len(Glyphs.font.glyphs["O"].layers[0].annotations))
         """, font: corners, python: python) {
         let layer = r.font?.glyph(named: "H")?.layers.first
+        let reopened = r.font.flatMap { try? GlyphsFile.parse(data: Data(GlyphsFile.serialize($0).utf8)) }
+        let annotation = reopened?.glyph(named: "H")?.layers.first?.extra["annotations"]?.array?.first?.dict
+        check(annotation?["pos"]?.array?.compactMap { $0.text.flatMap(Double.init) } == [1234.5678, -0.0000123456789]
+              && annotation?["pos"]?.array?.last == .number("-0.0000123456789")
+              && annotation?["width"]?.text.flatMap(Double.init) == 123.4567890123
+              && annotation?["angle"]?.text.flatMap(Double.init) == -13.2516789,
+              "scripts: posição, largura e ângulo das anotações mantêm a precisão")
         check(!r.failed && r.output.contains("[('Corner', '_corner.serif', (0, 0), 0), ('Corner', '_corner.serif', (0, 1), 1)]")
               && layer?.cornerComponents.map(\.name) == ["_corner.curvy"]
               && layer?.extra["annotations"]?.array?.first?.dict?["text"]?.text == "ver serifa"

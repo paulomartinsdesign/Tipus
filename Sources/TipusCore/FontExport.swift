@@ -17,12 +17,12 @@ public enum FontExport {
                               python: String? = nil, backend: ExportBackend? = nil,
                               flavors: Set<WebFlavor> = [.plain],
                               options: ExportOptions = ExportOptions(), allowIncomplete: Bool = false,
-                              protecting original: URL? = nil) throws -> ExportResult {
+                              protecting original: URL? = nil, control: ExportControl = ExportControl()) throws -> ExportResult {
         if backend == .native && format == .variable { throw FontExportError.nativeOnlyTTF(format) }
-        let fontmake = backend == .native ? nil : FontmakeExporter.find(preferred: python)
+        let fontmake = try control.perform { backend == .native ? nil : FontmakeExporter.find(preferred: python) }
         return try export(font: font, savedFile: savedFile, isModified: isModified, format: format,
                           to: destination, fontmake: fontmake, backend: backend, flavors: flavors,
-                          python: python, options: options, allowIncomplete: allowIncomplete, protecting: original)
+                          python: python, options: options, allowIncomplete: allowIncomplete, protecting: original, control: control)
     }
 
     /// Same, with the fontmake runner given (nil when it is not available).
@@ -31,7 +31,19 @@ public enum FontExport {
                               fontmake: FontmakeExporter?, backend: ExportBackend? = nil,
                               flavors: Set<WebFlavor> = [.plain], python: String? = nil,
                               options: ExportOptions = ExportOptions(), allowIncomplete: Bool = false,
-                              protecting original: URL? = nil) throws -> ExportResult {
+                              protecting original: URL? = nil, control: ExportControl = ExportControl()) throws -> ExportResult {
+        try control.perform {
+            try build(font: font, savedFile: savedFile, isModified: isModified, format: format,
+                      to: destination, fontmake: fontmake, backend: backend, flavors: flavors,
+                      python: python, options: options, allowIncomplete: allowIncomplete, protecting: original)
+        }
+    }
+
+    private static func build(font: FontDocument, savedFile: URL?, isModified: Bool,
+                              format: ExportFormat, to destination: URL,
+                              fontmake: FontmakeExporter?, backend: ExportBackend?, flavors: Set<WebFlavor>,
+                              python: String?, options: ExportOptions, allowIncomplete: Bool,
+                              protecting original: URL?) throws -> ExportResult {
         var notes: [String] = []
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("tipus-export-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
@@ -62,13 +74,14 @@ public enum FontExport {
                 }
                 used = .fontmake
             } catch {
+                try ExportControl.current?.check()
                 guard format != .variable, backend == nil else { throw error }
-                notes.append("fontmake failed, so the native exporter was used: \(error.localizedDescription)")
+                notes.append("O fontmake falhou. Foi usado o exportador nativo. \(error.localizedDescription)")
             }
         } else if backend == .fontmake || format == .variable {
             throw backend == .native ? FontExportError.nativeOnlyTTF(format) : FontExportError.needsFontmake(format)
         } else if backend == nil {
-            notes.append("fontmake was not found, so the native exporter was used.")
+            notes.append("O fontmake não foi encontrado. Foi usado o exportador nativo.")
         }
 
         if used == .native {
@@ -83,10 +96,11 @@ public enum FontExport {
                 notes.append("O fontmake não compila as instruções TrueType manuais do projeto. Use TTF estático com o exportador nativo.")
             }
         }
+        try ExportControl.current?.check()
         let web = !flavors.isDisjoint(with: [.woff, .woff2])
         let metadata = web ? try WOFFMetadata.payloads(font: font, files: files, format: format, backend: used) : [:]
-        files = try applyFlavors(flavors, to: files, metadata: metadata,
-                                 python: fontmake?.python ?? FeatureCompiler.findPython(preferred: python), notes: &notes)
+        let webPython = flavors.contains(.woff2) ? fontmake?.python ?? FeatureCompiler.findPython(preferred: python) : nil
+        files = try applyFlavors(flavors, to: files, metadata: metadata, python: webPython, notes: &notes)
         for file in files {
             let target = destination.appendingPathComponent(file.lastPathComponent)
             try FontFile.protectCompiledSource(savedFile, from: target)
@@ -119,6 +133,7 @@ public enum FontExport {
         let temp = work
             .appendingPathComponent("tipus-native-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+        try ExportControl.current?.check()
         try font.checkComponentDepth()
         func missing(_ detail: String) throws {
             let error = FontExportError.incompleteFeatures(detail)
@@ -127,6 +142,7 @@ public enum FontExport {
         }
         var autohintOptions = ""
         func write(_ font: FontDocument, _ master: FontMaster, beforeFilters: FontDocument? = nil) throws -> URL {
+            try ExportControl.current?.check()
             // File named Family-Style like fontmake, even when postscriptFontName differs.
             let info = ExportInfo(font: font, master: master)
             let name = ExportInfo.postScriptName(family: info.familyName, style: info.styleName)
@@ -136,8 +152,9 @@ public enum FontExport {
             }
             var outlines = font
             if options.removeOverlap, !outlines.removeOverlapsForExport(masterID: master.id) {
-                notes.append("\(master.name): overlaps not removed (path booleans need macOS 14).")
+                notes.append("\(master.name): as sobreposições foram mantidas. Para removê-las, é necessário o macOS 14 ou posterior.")
             }
+            try ExportControl.current?.check()
             var data: Data
             if format == .otf {
                 data = try OTFExporter.data(for: outlines, masterID: master.id)
@@ -147,6 +164,7 @@ public enum FontExport {
             }
             // Feature code plus generated kern/mark/mkmk, compiled with feaLib.
             // Automatic features follow the glyphs, as when Glyphs exports.
+            try ExportControl.current?.check()
             let featureFont = font.refreshingAutomaticFeatures()
             let file = featureFont.featureFile(extra: font.positioningFeatureCode(layerID: master.id))
             if !file.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, python == nil {
@@ -156,9 +174,11 @@ public enum FontExport {
                 do {
                     data = try FeatureCompiler.addFeatures(to: data, file: file, font: outlines, master: master, python: python)
                 } catch {
+                    try ExportControl.current?.check()
                     try missing("\(master.name): \(error.localizedDescription)")
                 }
             }
+            try ExportControl.current?.check()
             try data.write(to: url)
             if format == .otf { subroutinize(url, python: python, notes: &notes) }
             if options.autohint && format != .otf { autohint(url, python: python, options: autohintOptions, notes: &notes) }
@@ -169,13 +189,14 @@ public enum FontExport {
             return try font.masters.map { try write(font, $0) }
         }
         return try instances.map { instance in
+            try ExportControl.current?.check()
             // An instance's "TTFAutohint options" (as fontmake reads them).
             autohintOptions = FontDocument.parameter(instance.extra, "TTFAutohint options")?.text ?? ""
             var (instanceFont, problems) = try font.instanceFont(instance)
             notes += problems.map { "\(instance.name): \($0)" }
             let beforeFilters = instanceFont
             for skipped in instanceFont.apply(filters: FontDocument.filters(of: instance)) {
-                notes.append("\(instance.name): filter \(skipped) is not supported by the native exporter")
+                notes.append("\(instance.name): o exportador nativo não oferece suporte ao filtro \(skipped).")
             }
             return try write(instanceFont, instanceFont.masters[0], beforeFilters: beforeFilters)
         }
@@ -186,13 +207,13 @@ public enum FontExport {
     /// is when the module is missing.
     static func subroutinize(_ url: URL, python: URL?, notes: inout [String]) {
         guard let python else {
-            return notes.append("\(url.lastPathComponent): no subroutines (no Python with cffsubr).")
+            return notes.append("\(url.lastPathComponent): sem sub-rotinas. É necessário Python com cffsubr.")
         }
         let script = "import sys, cffsubr\nfrom fontTools.ttLib import TTFont\n"
             + "f = TTFont(sys.argv[1]); cffsubr.subroutinize(f); f.save(sys.argv[1])"
         let result = try? FontmakeExporter.run(python, ["-c", script, url.path], in: nil)
         if result?.status != 0 {
-            notes.append("\(url.lastPathComponent): no subroutines (pip install cffsubr). "
+            notes.append("\(url.lastPathComponent): sem sub-rotinas. Verifique o cffsubr (pip install cffsubr). "
                 + (result?.log.split(separator: "\n").last.map(String.init) ?? ""))
         }
     }
@@ -201,25 +222,28 @@ public enum FontExport {
     /// ttfautohint command-line options ("-l 8 -r 50") when given.
     static func autohint(_ url: URL, python: URL?, options: String = "", notes: inout [String]) {
         guard let python else {
-            return notes.append("\(url.lastPathComponent): not autohinted (no Python with ttfautohint-py).")
+            return notes.append("\(url.lastPathComponent): sem autohint. É necessário Python com ttfautohint-py.")
         }
         let script = "import sys, shlex\nfrom ttfautohint import ttfautohint\nfrom ttfautohint.options import parse_args\n"
             + "ttfautohint(**parse_args(shlex.split(sys.argv[3]) + [sys.argv[1], sys.argv[2]]))"
         let hinted = url.deletingLastPathComponent().appendingPathComponent("hinted-" + url.lastPathComponent)
         let result = try? FontmakeExporter.run(python, ["-c", script, url.path, hinted.path, options], in: nil)
         if result?.status == 0, (try? FileManager.default.replaceItemAt(url, withItemAt: hinted)) != nil { return }
-        notes.append("\(url.lastPathComponent): not autohinted (pip install ttfautohint-py). "
+        notes.append("\(url.lastPathComponent): sem autohint. Verifique o ttfautohint-py (pip install ttfautohint-py). "
             + (result?.log.split(separator: "\n").last.map(String.init) ?? ""))
     }
 
     static func move(_ files: [URL], to destination: URL) throws -> [URL] {
+        try ExportControl.current?.check()
         guard !files.isEmpty else { throw FontExportError.noOutput }
         let fm = FileManager.default
         let names = files.map(\.lastPathComponent)
         try StagedOutput.run(in: destination, names: names) { stage in
             for file in files {
+                try ExportControl.current?.check()
                 try fm.copyItem(at: file, to: stage.appendingPathComponent(file.lastPathComponent))
             }
+            try ExportControl.current?.check(beginPublishing: true)
         }
         return names.map { destination.appendingPathComponent($0) }
     }

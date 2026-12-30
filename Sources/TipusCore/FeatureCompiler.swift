@@ -30,7 +30,7 @@ public enum FeatureCompiler {
     public static func findPython(preferred: String? = nil) -> URL? {
         FontmakeExporter.candidatePythons(preferred: preferred).first { url in
             FileManager.default.isExecutableFile(atPath: url.path)
-                && (try? FontmakeExporter.run(url, ["-c", "import fontTools.feaLib"], in: nil))?.status == 0
+                && (try? FontmakeExporter.run(url, ["-c", "import fontTools.feaLib"], in: nil, timeout: 10))?.status == 0
         }
     }
 

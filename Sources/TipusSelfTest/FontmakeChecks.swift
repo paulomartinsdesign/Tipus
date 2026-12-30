@@ -47,7 +47,7 @@ func runFontmakeChecks() {
         check(result.backend == .native && result.files.map(\.lastPathComponent) == instanceNames
                 && result.files.allSatisfy { loads($0) != nil },
               "sem fontmake: TTF nativo, um por instância (\(result.files.count))")
-        check(result.notes.contains { $0.contains("not found") }, "sem fontmake: aviso do fallback")
+        check(result.notes.contains { $0.contains("fontmake não foi encontrado") }, "sem fontmake: aviso do fallback")
     } catch {
         check(false, "fallback nativo lançou erro: \(error)")
     }
@@ -71,7 +71,7 @@ func runFontmakeChecks() {
     let broken = FontmakeExporter(python: URL(fileURLWithPath: "/usr/bin/false"))
     if let result = try? FontExport.export(font: quantico, savedFile: nil, isModified: false, format: .ttf,
                                            to: tempFolder("export-broken"), fontmake: broken) {
-        check(result.backend == .native && result.notes.contains { $0.contains("fontmake failed") },
+        check(result.backend == .native && result.notes.contains { $0.contains("fontmake falhou") },
               "fontmake com erro: fallback nativo com aviso")
     } else {
         check(false, "fontmake com erro: fallback não aconteceu")

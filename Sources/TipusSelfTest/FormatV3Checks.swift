@@ -56,6 +56,10 @@ func runFormatV3Checks() {
         d.map { nearlyEqual($0.matrix, c.matrix, 1e-9) } ?? false
     }, "transform v3: compor/decompor (deslocamento, rotação, espelho, slant)")
     check(decomposed[2]?.angle == 0 && decomposed[2]?.scaleX == -1, "espelho vira scale (-1,1), sem angle")
+    let rotated = Glyphs3Transform(scaleX: 0.5, scaleY: 0.5, angle: 10)
+    let precise = Glyphs3Transform(scaleX: 0.5000000123456789, scaleY: 0.499999987654321)
+    check([rotated, precise].allSatisfy { Glyphs3Transform(matrix: $0.matrix) == $0 },
+          "a rotação conserva a escala exata sem arredondar valores vizinhos")
 
     let extraMatrices: [[Double]] = [[1, 1, 0, 1, 25, -15], [1, 1, -1, 0, 5, 6], [0, 0, 3, 4, 8, 9]]
     check(extraMatrices.allSatisfy { matrix in

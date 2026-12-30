@@ -107,7 +107,8 @@ Glyphs 3 e exige que nada mude.
 
 - Cada arquivo individual gera uma mestra com os contornos vetoriais, as larguras de avanço, as métricas e os créditos disponíveis. As curvas TrueType continuam quadráticas e os contornos CFF usam curvas cúbicas. Os componentes TrueType com posição e transformação compatíveis continuam ligados aos glifos de origem. O Tipus converte outros componentes em contornos quando necessário.
 - Os glifos mantêm a ordem do arquivo e os códigos do mapa Unicode selecionado. Na ausência de nomes, o editor usa o Unicode ou um identificador como `gid37`.
-- O Tipus recupera pares horizontais de kerning de GPOS ou da tabela `kern` clássica. Converte classes em pares explícitos e pode recuperar ligaduras e substituições simples como `liga` e `salt`. Confira os recursos e o espaçamento antes de exportar.
+- O Tipus recupera pares horizontais de GPOS ou da tabela `kern` clássica e converte classes em pares explícitos. Pares comuns em escritas como hebraico e árabe ficam na tabela de kerning da direita para a esquerda. Confira a direção de glifos sem Unicode ou com nomes personalizados.
+- Ajustes que deslocam o segundo glifo ou combinam posição e avanço podem aparecer como código editável no recurso OpenType `kern`. Eles exigem o compilador de recursos na exportação. O Tipus também pode recuperar ligaduras e substituições simples como `liga` e `salt`. Confira o resultado em texto corrido.
 - Uma fonte variável abre na posição padrão. Eixos, demais posições, camadas de trabalho, imagens, cores, instruções de hinting, âncoras e regras complexas de posicionamento ou substituição ficam fora da reconstrução. O editor estima os nós suaves pelo alinhamento das alças.
 - Escolha arquivos individuais com contornos vetoriais. Coleções TTC/OTC, WOFF/WOFF2 e fontes exclusivamente de bitmap ficam fora desta importação. O leitor limita o tamanho a 128 MiB e aplica limites de complexidade a contornos, componentes e tabelas de layout. Guarde o original.
 
@@ -258,9 +259,19 @@ Private DICT e os hints PostScript manuais de cada glifo (hastes e fantasmas;
 com hastes sobrepostas, um `hintmask` inicial deixa ativas só as que não se
 cruzam).
 
+Use **Cancelar** ou **Esc** durante a preparação dos arquivos. A gravação final
+do lote precisa terminar para manter a consistência das saídas. O limite é de
+10 minutos para preparar a exportação, 5 minutos por ferramenta externa e
+10 segundos por consulta ao Python. Nas etapas nativas, o Tipus confere o prazo
+entre operações. Se o tempo acabar, a exportação para sem tentar outro exportador.
+Na linha de comando, use `--out PASTA --timeout SEGUNDOS` para ajustar o prazo
+total ou **Ctrl+C** para cancelar.
+
 - Para usar o ambiente do projeto com o aplicativo compilado, clique em
   **Escolher…** na linha **Python 3** e selecione o executável
   `.venv/bin/python` do projeto. Também é possível colar o caminho no campo.
+  As ferramentas rodam em modo isolado. Instale as dependências nesse ambiente,
+  pois o Python ignora os pacotes do diretório de usuário e a variável `PYTHONPATH`.
   A janela de recursos OpenType e a prévia de texto usam o mesmo interpretador
   salvo na exportação. O Tipus procura primeiro
   o caminho informado, depois `TIPUS_PYTHON` e, em seguida,

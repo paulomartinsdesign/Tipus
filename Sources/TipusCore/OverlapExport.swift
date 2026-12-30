@@ -29,6 +29,7 @@ extension FontDocument {
         guard #available(macOS 14, *) else { return false }
         let source = self
         for g in glyphs.indices {
+            if let control = ExportControl.current, (try? control.check()) == nil { return false }
             guard let l = glyphs[g].layers.firstIndex(where: { $0.layerId == masterID }) else { continue }
             let layer = glyphs[g].layers[l]
             // Merging a Color master would destroy the individual fills.

@@ -7,9 +7,9 @@ public enum TTFExportError: Error, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .noMaster: return "The font has no master to export."
-        case .invalidOutline: return "The outline could not be encoded."
-        case .tooManyPoints: return "A glyph exceeds the TrueType point limit."
+        case .noMaster: return "A fonte não tem uma mestra para exportar."
+        case .invalidOutline: return "Não foi possível codificar o contorno."
+        case .tooManyPoints: return "Um glifo excede o limite de pontos do formato TrueType."
         }
     }
 }
@@ -48,6 +48,7 @@ public enum TTFExporter {
         var advances: [Int] = []
 
         for glyph in base {
+            try ExportControl.current?.check()
             if let glyph {
                 outlines.append(font.quadraticContours(for: glyph, masterID: master.id))
                 advances.append(otRound(glyph.layer(for: master.id)?.width ?? 600))
@@ -57,6 +58,7 @@ public enum TTFExporter {
             }
         }
         for layer in layerGlyphs {
+            try ExportControl.current?.check()
             outlines.append(font.quadraticContours(of: layer.layer, masterID: master.id, paletteIndex: layer.paletteIndex))
             advances.append(otRound(layer.layer.width))
         }
@@ -69,6 +71,7 @@ public enum TTFExporter {
         var maxPoints = 0, maxContours = 0, maxInstructions = 0
 
         for (gid, pair) in zip(outlines, advances).enumerated() {
+            try ExportControl.current?.check()
             let (contours, advance) = pair
             loca.append(UInt32(glyf.count))
             let usable = contours.compactMap { normalize($0) }

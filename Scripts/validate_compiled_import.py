@@ -1,5 +1,6 @@
 """Independent TTF import and re-export probe. Run with the development venv."""
 from pathlib import Path
+import json
 import shutil
 import subprocess
 import sys
@@ -11,6 +12,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables._k_e_r_n import KernTable_format_0
 from glyphsLib import GSFont
+from openstep_plist import loads
 
 
 def fixtures(folder):
@@ -77,8 +79,56 @@ def fixtures(folder):
     builder.save(folder / "Variable.ttf")
 
 
+def check_positioning(cli, folder):
+    # Give two unencoded glyphs Hebrew code points. Include a second-only
+    # adjustment, class pairs, and nonzero values in both halves of a pair.
+    font = TTFont(folder / "Legacy.TTF")
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            table.cmap.update({0x05D0: "A.alt", 0x05DC: "f_i"})
+    addOpenTypeFeaturesFromString(font, """
+        languagesystem latn dflt;
+        languagesystem hebr dflt;
+        feature kern {
+            script latn; language dflt;
+            lookup Base { pos A V -65; } Base;
+            lookup Second { pos f <0 0 0 0> i <-30 0 0 0>; } Second;
+            lookup Classes { pos [V T] <0 0 -9 0> [A Aacute] <5 -7 12 0>; } Classes;
+            script hebr; language dflt;
+            lookup RTL { pos A.alt <-80 0 -80 0> f_i <0 0 0 0>; } RTL;
+        } kern;
+    """)
+    source, project = folder / "Pairs.ttf", folder / "Pairs.glyphs"
+    font.save(source)
+    original = source.read_bytes()
+    subprocess.run([cli, source, "--save", project], check=True)
+    data = loads(project.read_text(encoding="utf-8-sig"), use_numbers=True)
+    master = data["fontMaster"][0]["id"]
+    assert data["kerningLTR"][master] == {"A": {"V": -65}}
+    assert data["kerningRTL"][master] == {"A.alt": {"f_i": -80}}
+    rules = next(f["code"] for f in data["features"] if f["tag"] == "kern")
+    assert "<-30 0 0 0>" in rules and rules.count("<5 -7 12 0>") == 4
+
+    def positions(path, text):
+        records = json.loads(subprocess.check_output(["hb-shape", path, text, "--output-format=json"]))
+        return [(g["dx"], g["dy"], g["ax"], g["ay"]) for g in records]
+
+    for backend in ("native", "fontmake"):
+        output = folder / backend
+        subprocess.run([cli, project, "--out", output, "--backend", backend,
+                        "--python", sys.executable, "--overlaps", "keep"], check=True, timeout=60)
+        copy = next(output.glob("*.ttf"))
+        assert "GPOS" in TTFont(copy)
+        if shutil.which("hb-shape"):
+            for text in ("AV", "fi", "VA", "TÁ", "אל"):
+                assert positions(source, text) == positions(copy, text), (backend, text)
+    assert source.read_bytes() == original
+    print("pass LTR, RTL, second-glyph and class positioning on both exporters")
+
+
 def validate(cli, folder):
     fixtures(folder)
+    check_positioning(cli, folder)
     for fixed in (False, True):
         source = folder / f"Offset{int(fixed)}.ttf"
         project = folder / "Offset.glyphs"

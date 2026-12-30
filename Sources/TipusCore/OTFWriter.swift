@@ -21,6 +21,7 @@ public enum OTFExporter {
                            hPoints: [CFFWriter.Stem: Set<CFFWriter.PointKey>], vPoints: [CFFWriter.Stem: Set<CFFWriter.PointKey>])
         var hints: [Hints] = []
         for glyph in set.base {
+            try ExportControl.current?.check()
             if let glyph, let layer = glyph.layer(for: master.id) {
                 outlines.append(font.cubicContours(of: layer, masterID: master.id))
                 advances.append(otRound(layer.width))
@@ -33,6 +34,7 @@ public enum OTFExporter {
             }
         }
         for layer in set.layerGlyphs {
+            try ExportControl.current?.check()
             outlines.append(font.cubicContours(of: layer.layer, masterID: master.id, paletteIndex: layer.paletteIndex))
             advances.append(otRound(layer.layer.width))
             hints.append(([], [], [:], [:]))
@@ -49,6 +51,7 @@ public enum OTFExporter {
         var metrics: [GlyphMetrics] = []
         var box = (Int.max, Int.max, Int.min, Int.min)
         for ((contours, advance), stems) in zip(zip(outlines, advances), hints) {
+            try ExportControl.current?.check()
             var usable = contours.compactMap(CubicConverter.rounded)
             // PostScript outer contours run counter-clockwise; a glyph drawn the
             // other way is reversed as a whole.

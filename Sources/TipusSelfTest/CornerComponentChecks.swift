@@ -143,7 +143,7 @@ func runDesignspaceExtrasChecks() {
     text = text.replacingOccurrences(of: "stylename=\"Light\">", with: "stylename=\"Light\" postscriptfontname=\"CornerTest-LightX\"><lib><dict><key>org.example.inst</key><string>yes</string></dict></lib>")
     text = text.replacingOccurrences(of: "</designspace>", with: "<lib><dict><key>org.example.flag</key><true/></dict></lib>\n</designspace>")
     try? text.write(to: a, atomically: true, encoding: .utf8)
-    let back = (try? FontFile.read(url: a)).flatMap { try? FontFile.write($0, to: b) }
+    let back: Void? = (try? FontFile.read(url: a)).flatMap { try? FontFile.write($0, to: b) }
     let again = (back != nil ? try? String(contentsOf: b, encoding: .utf8) : nil) ?? ""
     check(again.contains("format=\"5.0\"") && again.contains("<label uservalue=\"100\" name=\"Light\"") && again.contains("name=\"Mid\"")
           && again.contains("postscriptfontname=\"CornerTest-LightX\"") && again.contains("org.example.inst")
